@@ -25,7 +25,8 @@ button.quiet{background:none;border-color:#16294a66;font-size:20px;min-height:64
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 input,textarea{width:100%;border:2px solid var(--ink);border-radius:16px;background:#fff;padding:13px 16px;min-height:52px}
-input.name{font-size:24px;min-height:66px;font-weight:600}
+input.name{font-size:22px;min-height:68px;font-weight:600;background:#e6e8ec}input.name:focus{background:#fff}input::placeholder{color:#5f6878;opacity:1;font-weight:500}
+h2.reg{font-size:clamp(22px,6.2vw,32px)}
 label{display:grid;gap:8px;font-weight:600}label.lead{font:600 clamp(22px,6vw,32px)/1.15 Unbounded,'Golos Text',sans-serif;gap:14px}
 .opts{display:grid;gap:12px}.opts button{text-align:left;min-height:68px;font-size:19px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:8px 14px;text-align:left;border-radius:14px}
@@ -142,8 +143,9 @@ const EYE=on=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="width:26px;mar
 const pwBox=(id,l,ac)=>`<div class="pw"><label for="${id}">${l}</label><div><input id="${id}" data-pw type="password" autocomplete="${ac}" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" data-eye="${id}" aria-label="Показать пароль" aria-pressed="false">${EYE(false)}</button></div></div>`;
 const V={
 hello:()=>`<h1 tabindex="-1">Как хорошо ты меня знаешь?</h1>${ART}
-<label class="lead" for="me">Введи своё имя<input class="name" id="me" maxlength="20" autocomplete="off" enterkeyhint="next" value="${esc(S.fn)}"></label>
-<label class="lead" for="ln">И фамилию<input class="name" id="ln" maxlength="26" autocomplete="off" enterkeyhint="go" value="${esc(S.ln)}"></label>${error()}
+<h2 class="reg">Пройдите регистрацию</h2>
+<input class="name" id="me" aria-label="Введите имя" placeholder="Введите имя" maxlength="20" autocomplete="off" enterkeyhint="next" value="${esc(S.fn)}">
+<input class="name" id="ln" aria-label="Введите фамилию" placeholder="Введите фамилию" maxlength="26" autocomplete="off" enterkeyhint="go" value="${esc(S.ln)}">${error()}
 <button class="go" data-do="enter">Дальше</button>${gift()?`<div class="sheet"><h2>За победу приз</h2><p>Угадай мои ответы и получи бесплатное фото или видео, созданное по твоему заданию.</p></div>`:''}${gift()&&Object.keys(WS).length?'<p>Уже есть приз? Введи те же имя и фамилию, и откроется твоё задание.</p>':''}<button class="quiet" data-do="login">для автора</button>`,
 wait:()=>`<h1 tabindex="-1">Тест ещё готовится</h1><p>${esc(S.fn)}, загляни чуть позже: автор пока отмечает свои ответы.</p><button class="back" data-do="hello">← Назад</button>`,
 intro:()=>`${PRIZE}<h1 class="q" tabindex="-1">${esc(S.fn)}, ${W?'приз уже твой!':'тебя ждёт приз!'}</h1>${W?'<p>Не забудь отправить своё ТЗ автору теста. Играть дальше можно просто ради интереса.</p><button class="sun" data-do="win">Открыть задание на приз</button>':'<p>Угадай мои ответы, и мы бесплатно сгенерируем для тебя <b>фото или видео по твоему техническому заданию</b>. Тему выбираешь ты.</p>'}
