@@ -18,14 +18,16 @@ main{max-width:680px;margin:auto;padding:24px 18px 40px;display:grid;gap:20px}
 button,input,textarea{font:inherit;color:inherit}
 button{min-height:52px;border:2px solid var(--ink);border-radius:16px;background:var(--paper);padding:12px 18px;cursor:pointer;font-weight:600}
 button.go{background:var(--ink);color:#fff}button.sun,[aria-pressed=true]{background:var(--sun)}
-button.link{background:none;border:0;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 0;justify-self:start}
-button.quiet{background:none;border:0;font-size:13px;font-weight:400;min-height:44px;padding:8px 14px;justify-self:center}
+button.link{background:none;border:0;text-decoration:underline;text-underline-offset:4px;min-height:52px;padding:12px 0;justify-self:start;font-size:18px}
+button.back{background:none;min-height:68px;font-size:22px;margin-top:14px}
+button.go{min-height:68px;font-size:22px}
+button.quiet{background:none;border-color:#16294a66;font-size:20px;min-height:64px;padding:14px 32px;justify-self:center}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 input,textarea{width:100%;border:2px solid var(--ink);border-radius:16px;background:#fff;padding:13px 16px;min-height:52px}
 input.name{font-size:24px;min-height:66px;font-weight:600}
 label{display:grid;gap:8px;font-weight:600}label.lead{font:600 clamp(22px,6vw,32px)/1.15 Unbounded,'Golos Text',sans-serif;gap:14px}
-.opts{display:grid;gap:12px}.opts button{text-align:left;min-height:62px}
+.opts{display:grid;gap:12px}.opts button{text-align:left;min-height:68px;font-size:19px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:8px 14px;text-align:left;border-radius:14px}
 .pw{display:grid;gap:8px}.pw>div{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:8px}.pw button{padding:0}
 .bar{height:14px;border-radius:9px;background:#fff6ee80;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
@@ -92,6 +94,10 @@ const err=n=>n+' '+(n%10===1&&n%100!==11?'ошибка':n%10>1&&n%10<5&&(n%100<1
 let W=null;try{W=JSON.parse(L.get('znay-win')||'null')}catch{}
 const keepWin=()=>L.set('znay-win',W?JSON.stringify(W):'');
 L.set('znay-name','');
+// Сколько раз прошёл тест каждый игрок на этом телефоне: «Оля», «оля» и «Оля » считаются одним именем
+const TRIES=3,nick=n=>n.trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');
+let P={};try{P=JSON.parse(L.get('znay-plays')||'{}')||{}}catch{}
+const played=n=>P['='+nick(n)]?.n||0;
 let D=clone(DATA),dirty=false;
 let S={code:'',v:'hello',me:'',gs:'off',ids:[],g:[],k:0,e:0,err:'',note:'',sure:''};
 const live=()=>DATA.q.map((q,i)=>i).filter(i=>DATA.q[i].a!==null);
@@ -133,16 +139,17 @@ const V={
 hello:()=>`<h1 tabindex="-1">Как хорошо ты меня знаешь?</h1>${ART}
 <label class="lead" for="me">Введи своё имя<input class="name" id="me" maxlength="24" autocomplete="off" enterkeyhint="go" value="${esc(S.me)}"></label>${error()}
 <button class="go" data-do="enter">Дальше</button>${gift()?`<div class="sheet"><h2>За победу приз</h2><p>Угадай мои ответы и получи бесплатное фото или видео, созданное по твоему заданию.</p></div>`:''}${W&&gift()?'<button class="sun" data-do="win">Открыть задание на приз</button>':''}<button class="quiet" data-do="login">для автора</button>`,
-wait:()=>`<h1 tabindex="-1">Тест ещё готовится</h1><p>${esc(S.me)}, загляни чуть позже: автор пока отмечает свои ответы.</p><button class="link" data-do="hello">Назад</button>`,
+wait:()=>`<h1 tabindex="-1">Тест ещё готовится</h1><p>${esc(S.me)}, загляни чуть позже: автор пока отмечает свои ответы.</p><button class="back" data-do="hello">← Назад</button>`,
 intro:()=>`${PRIZE}<h1 class="q" tabindex="-1">${esc(S.me)}, тебя ждёт приз!</h1><p>Угадай мои ответы, и мы бесплатно сгенерируем для тебя <b>фото или видео по твоему техническому заданию</b>. Тему выбираешь ты.</p>
-<div class="sheet"><h2>Условия</h2><p><b>Победа:</b> ${upTo(DATA.g.max)} из ${S.ids.length}.</p><p><b>Проигрыш:</b> ${DATA.g.max?`больше ${DATA.g.max} ${DATA.g.max===1?'ошибки':'ошибок'}`:'хотя бы одна ошибка'}.</p><p>${L.get('znay-try')?'На этом телефоне приз уже разыграли, поэтому сейчас играем просто ради интереса.':'Приз даём за первую попытку на этом телефоне. Количество призов ограничено.'}</p></div>
-<button class="go" data-do="begin">Начать</button><button class="link" data-do="hello">Назад</button>`,
+<div class="sheet"><h2>Условия</h2><p><b>Попытка ${played(S.me)+1} из ${TRIES}.</b></p><p><b>Победа:</b> ${upTo(DATA.g.max)} из ${S.ids.length}.</p><p><b>Проигрыш:</b> ${DATA.g.max?`больше ${DATA.g.max} ${DATA.g.max===1?'ошибки':'ошибок'}`:'хотя бы одна ошибка'}.</p><p>${L.get('znay-try')?'На этом телефоне приз уже разыграли, поэтому сейчас играем просто ради интереса.':'Приз даём за первую попытку на этом телефоне. Количество призов ограничено.'}</p></div>
+<button class="go" data-do="begin">Начать</button><button class="back" data-do="hello">← Назад</button>`,
+limit:()=>{const x=P['='+nick(S.me)];return`<h1 tabindex="-1">Попытки закончились</h1><p>${esc(S.me)}, под этим именем тест уже пройден ${TRIES} раза. Последний результат:</p><div class="big">${x.p}%</div><button class="go" data-do="copyLast">Скопировать результат</button>${W&&gift()&&nick(W.me)===nick(S.me)?'<button class="sun" data-do="win">Открыть задание на приз</button>':''}<button data-do="hello">Пройти другому человеку</button>`},
 quiz:()=>{const q=DATA.q[S.ids[S.k]],n=S.ids.length;return`<div class="row"><span>${esc(q.t)}</span><span>${S.k+1} из ${n}</span></div><div class="bar"><i style="width:${(S.k+1)/n*100}%"></i></div>
 <h1 class="q" tabindex="-1">${esc(q.q)}</h1><div class="opts">${q.o.map((o,k)=>`<button data-a="${k}" aria-pressed="${S.g[S.k]===k}">${esc(o)}</button>`).join('')}</div>
-<button class="link" data-do="back">Назад</button>`},
+<button class="back" data-do="back">← Назад</button>`},
 result:()=>{const e=S.ids.length-hits(),ok=e<=DATA.g.max;return`${ok?WIN:LOSE}<h1 tabindex="-1">${ok?'Поздравляю!':S.gs==='lose'?'Проигрыш':'Не получилось'}</h1><div class="big">${pct()}%</div><p><b>${esc(S.me)}, ${!ok&&pct()>=90?'не хватило совсем чуть-чуть':verdict(pct()).replace(/^./,c=>c.toLowerCase())}.</b> Верно ${hits()} из ${S.ids.length}, ${e?err(e):'ошибок нет'}.</p>
 ${S.gs==='win'?`<div class="sheet"><h2>Приз твой!</h2><p>Придумай что угодно: себя на Марсе, кота-супергероя, семейный портрет в стиле мультфильма. Опиши это в техническом задании, а мы бесплатно создадим рисунок или видео.</p><button class="sun" data-do="win">Написать своё ТЗ</button></div>`:S.gs==='lose'?`<p>Для приза нужно ${upTo(DATA.g.max)}. В этот раз не повезло.</p>`:S.gs==='again'?'<p>Приз даём только за первую попытку на этом телефоне.</p>':''}
-<button class="go" data-do="copy">Скопировать результат</button><p>Отправь его мне сообщением. Твои ответы лежат там в виде короткого кода, я открою их у себя.</p><button data-do="hello">Пройти другому человеку</button>`},
+<button class="go" data-do="copy">Скопировать результат</button><p>Отправь его мне сообщением. Твои ответы лежат там в виде короткого кода, я открою их у себя.</p>${played(S.me)<TRIES?`<button data-do="more">Попробовать ещё раз, осталось ${TRIES-played(S.me)}</button>`:'<p>Это была последняя попытка под этим именем.</p>'}<button data-do="hello">Пройти другому человеку</button>`},
 win:()=>{const z=W.z,ch=(f,a)=>`<div class="chips">${a.map(x=>`<button data-z="${f}" data-val="${x}" aria-pressed="${z[f]===x}">${x}</button>`).join('')}</div>`;
 return`<h1 class="q" tabindex="-1">Задание на подарок</h1><p>Мы сгенерируем изображение или видео по твоему описанию. Чем подробнее, тем точнее получится.</p>
 <h2>Что сделать</h2>${ch('kind',['Изображение','Видео'])}
@@ -156,15 +163,15 @@ return`<h1 class="q" tabindex="-1">Задание на подарок</h1><p>М�
 claim:()=>{const t=DATA.g.to.trim(),u=/^https:\/\/\S+$/.test(t)?t:/^@\w{4,}$/.test(t)?'https://t.me/'+t.slice(1):'';
 return`<h1 class="q" tabindex="-1">Осталось отправить</h1><p>Скопируй задание и отправь его ${t?'нам':'тому, кто прислал тебе ссылку на тест'}${W.z.file==='Приложу'?' вместе со своими фото или видео':''}${t?':':'.'}</p>${t?'<h2>':''}${u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:inherit">${esc(t)}</a>`:esc(t)}${t?'</h2>':''}
 <div class="sheet"><textarea id="msg" rows="11" readonly aria-label="Готовое задание">${esc(claim())}</textarea><button class="go" data-do="copyClaim">Скопировать задание</button></div><button data-do="win">Изменить задание</button><button class="link" data-do="hello">На главную</button>`},
-check:()=>`<h1 class="q" tabindex="-1">Ответы игрока</h1><p>Вставь сюда сообщение, которое прислал игрок.</p><textarea id="ck" rows="5" aria-label="Сообщение игрока">${esc(S.ck||'')}</textarea>${error()}<button class="go" data-do="decode">Расшифровать</button><button class="link" data-do="admin">Назад</button>`,
+check:()=>`<h1 class="q" tabindex="-1">Ответы игрока</h1><p>Вставь сюда сообщение, которое прислал игрок.</p><textarea id="ck" rows="5" aria-label="Сообщение игрока">${esc(S.ck||'')}</textarea>${error()}<button class="go" data-do="decode">Расшифровать</button><button class="back" data-do="admin">← Назад</button>`,
 report:()=>{const R=S.R;if(!R.ids)return`<h1 class="q" tabindex="-1">Прежняя версия вопросов</h1><p>Код настоящий, но после него вопросы добавляли или удаляли, поэтому сами ответы показать нельзя. Тогда было верно ${R.h} из ${R.n}, это ${Math.round(R.h/R.n*100)}%.</p><button class="go" data-do="again">Проверить другого</button><button class="link" data-do="admin">Назад к вопросам</button>`;
 const ok=k=>R.g[k]===DATA.q[R.ids[k]].a,all=R.ids.map((_,k)=>k),h=all.filter(ok).length,list=a=>a.map(k=>{const q=DATA.q[R.ids[k]];return`<div class="item"><b>${esc(q.q)}</b><span>Ответ игрока: ${esc(q.o[R.g[k]]??'нет')}</span>${ok(k)?'':`<span>Твой ответ: ${esc(q.o[q.a]??'не отмечен')}</span>`}</div>`}).join('');
 const e=R.n-h;return`<p>${esc(R.name)}, совпадение</p><div class="big">${Math.round(h/R.n*100)}%</div><h1 class="q" tabindex="-1">Верно ${h} из ${R.n}</h1>
 ${DATA.g.on?`<p class="err">${R.gs==='again'?'Это не первая попытка на телефоне игрока, подарок не положен.':e<=DATA.g.max?'Подарок положен: '+err(e)+'.':'Подарок не положен: '+err(e)+', допускается '+DATA.g.max+'.'}</p>`:''}
 <div class="sheet"><h2>Где ошибка</h2>${list(all.filter(k=>!ok(k)))||'<p>Ошибок нет.</p>'}</div><div class="sheet"><h2>Где угадано</h2>${list(all.filter(ok))||'<p>Совпадений нет.</p>'}</div>
 <button class="go" data-do="again">Проверить другого</button><button class="link" data-do="admin">Назад к вопросам</button>`},
-login:()=>D.pw?`<h1 class="q" tabindex="-1">Вход для автора</h1>${pwBox('pw','Пароль','current-password')}${error()}<button class="go" data-do="check">Войти</button><button class="link" data-do="hello">Назад</button>`
-:`<h1 class="q" tabindex="-1">Придумай пароль</h1><p>Не короче 4 символов. Не бери пароль от почты или банка.</p>${pwBox('pw','Новый пароль','new-password')}${pwBox('pw2','Ещё раз','new-password')}${error()}<button class="go" data-do="setpw">Задать пароль и войти</button><button class="link" data-do="hello">Назад</button>`,
+login:()=>D.pw?`<h1 class="q" tabindex="-1">Вход для автора</h1>${pwBox('pw','Пароль','current-password')}${error()}<button class="go" data-do="check">Войти</button><button class="back" data-do="hello">← Назад</button>`
+:`<h1 class="q" tabindex="-1">Придумай пароль</h1><p>Не короче 4 символов. Не бери пароль от почты или банка.</p>${pwBox('pw','Новый пароль','new-password')}${pwBox('pw2','Ещё раз','new-password')}${error()}<button class="go" data-do="setpw">Задать пароль и войти</button><button class="back" data-do="hello">← Назад</button>`,
 admin:()=>{const n=D.q.filter(q=>q.a!==null).length,ts=[...new Set(D.q.map(q=>q.t))];
 return`<h1 class="q" tabindex="-1">Вопросы и ответы</h1>${S.note?`<p class="err" role="status">${esc(S.note)}</p>`:''}
 ${location.protocol.startsWith('http')?'':'<p class="err">Сейчас открыт файл, а не сайт. Друзьям отправляй ссылку на сайт: файл у них не запустится.</p>'}<button class="sun" data-do="again">Проверить ответы игрока</button>
@@ -173,7 +180,7 @@ ${location.protocol.startsWith('http')?'':'<p class="err">Сейчас откр�
 <div class="sheet"><h2>Подарок</h2><div class="chips">${[[1,'Включён'],[0,'Выключен']].map(([v,l])=>`<button data-gon="${v}" aria-pressed="${D.g.on===!!v}">${l}</button>`).join('')}</div>
 <p>Сколько ошибок допускается</p><div class="chips">${[0,1,2,3,4,5].map(v=>`<button data-gmax="${v}" aria-pressed="${D.g.max===v}">${v}</button>`).join('')}</div>
 <label for="gto">Куда присылать задание<input id="gto" maxlength="120" placeholder="@имя в Telegram или почта" value="${esc(D.g.to)}"></label><p>Если оставить пустым, победителю предложим отправить задание тому, кто прислал ссылку.</p>
-<button data-do="retry">Разрешить новую попытку на этом телефоне</button></div>
+<button data-do="retry">Сбросить попытки на этом телефоне</button></div>
 <button data-do="add">Добавить вопрос</button>
 ${ts.map(t=>`<div class="sheet"><h2>${esc(t)}</h2>${D.q.map((q,i)=>[q,i]).filter(([q])=>q.t===t).map(([q,i])=>`<div class="item"><b>${esc(q.q)}</b><div class="chips">${q.o.map((o,k)=>`<button data-m="${i}" data-k="${k}" aria-pressed="${q.a===k}">${esc(o)}</button>`).join('')}</div><button class="link" data-e="${i}">Изменить вопрос</button></div>`).join('')}</div>`).join('')}
 <div class="sheet"><h2>Перенести настройки</h2><p>Если ответы уже отмечены в прежнем файле, выбери его: вопросы, ответы, контакт и пароль перейдут сюда.</p><label for="old">Прежний файл<input id="old" type="file" accept=".html,text/html"></label></div>
@@ -220,11 +227,11 @@ const DO={hello:()=>go('hello',{g:[],k:0,me:''}),win:()=>go('win'),admin:()=>go(
 decode(){const R=decode(S.ck);if(!R)return fail('Код не подошёл. Скопируй сообщение игрока целиком.','ck');go('report',{R})},
 claim(){const z=W.z;if(!z.topic.trim())return fail('Напиши тему.','ztopic');if(!z.what.trim())return fail('Опиши, что должно быть в кадре.','zwhat');go('claim')},
 copyClaim:b=>copy(claim(),b),
-retry(){W=null;keepWin();L.set('znay-try','');S.note='Готово: на этом телефоне снова можно выиграть подарок.';draw(true)},login:()=>{loadDraft();go('login',{note:S.note})},
-enter(){S.me=S.me.trim();if(!S.me)return fail('Напиши своё имя, и начнём.','me');
+retry(){W=null;keepWin();P={};L.set('znay-plays','');L.set('znay-try','');S.note='Готово: на этом телефоне все попытки обнулены, приз снова можно выиграть.';draw(true)},login:()=>{loadDraft();go('login',{note:S.note})},
+enter(){S.me=S.me.trim();if(!S.me)return fail('Напиши своё имя, и начнём.','me');if(played(S.me)>=TRIES)return go('limit');
  let ids=live();if(!ids.length)return go('wait');if(DATA.n&&DATA.n<ids.length)ids=shuffle(ids).slice(0,DATA.n).sort((a,b)=>a-b);go(gift()?'intro':'quiz',{ids,g:[],k:0})},begin:()=>go('quiz',{g:[],k:0}),
 back(){if(S.k){S.k--;draw(true)}else go(gift()?'intro':'hello')},
-copy:b=>copy(`${S.me}: ${pct()}% в тесте «Как хорошо ты меня знаешь»\n${S.code}`,b),
+more:()=>DO.enter(),copy:b=>copy(P['='+nick(S.me)].m,b),copyLast:b=>copy(P['='+nick(S.me)].m,b),
 async check(b){const p=$('pw').value;wait(b);if(await hash(p,D.pw.s)===D.pw.h)enterAdmin();else fail('Пароль не подошёл.','pw')},
 async setpw(btn){const p=$('pw').value;if(p.length<4)return fail('Пароль слишком короткий.','pw');if(p!==$('pw2').value)return fail('Пароли не совпали.','pw2');
  wait(btn);const s=[...crypto.getRandomValues(new Uint8Array(16))];D.pw={s,h:await hash(p,s)};touch();S.note=S.note||'Пароль задан. Он заработает на сайте, когда туда загрузят обновлённый файл.';enterAdmin()},
@@ -240,7 +247,7 @@ async send(){if(bad())return;try{await navigator.share({files:[newFile()]});S.no
  catch(e){if(e?.name!=='AbortError')fail('Меню отправки не открылось. Нажми «Скачать на телефон» и отправь файл из «Загрузок».')}},
 save(){if(bad())return;const u=URL.createObjectURL(newFile()),a=document.createElement('a');a.href=u;a.download='index.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
  S.note='Скачивание началось. Ищи index.html в «Файлы» → «Загрузки» и отправь его. На сайте правки появятся, когда файл туда загрузят.';draw(true)}};
-const finish=()=>{let gs='off';if(gift()){const h=hits(),n=S.ids.length;gs=L.get('znay-try')?'again':n-h<=DATA.g.max?'win':'lose';L.set('znay-try','1');S.gs=gs;if(gs==='win'){W={code:S.code=encode(),no:[...crypto.getRandomValues(new Uint8Array(6))].map(x=>'ABCDEFGHKLMNPRSTUVWXYZ2345679'[x%29]).join(''),me:S.me,h,n,z:{kind:'Изображение',topic:'',what:'',style:'',form:'Вертикальный',more:'',file:'Без них'}};keepWin()}}if(gs!=='win'){S.gs=gs;S.code=encode()}go('result',{gs})};
+const finish=()=>{let gs='off';if(gift()){const h=hits(),n=S.ids.length;gs=L.get('znay-try')?'again':n-h<=DATA.g.max?'win':'lose';L.set('znay-try','1');S.gs=gs;if(gs==='win'){W={code:S.code=encode(),no:[...crypto.getRandomValues(new Uint8Array(6))].map(x=>'ABCDEFGHKLMNPRSTUVWXYZ2345679'[x%29]).join(''),me:S.me,h,n,z:{kind:'Изображение',topic:'',what:'',style:'',form:'Вертикальный',more:'',file:'Без них'}};keepWin()}}if(gs!=='win'){S.gs=gs;S.code=encode()}const k='='+nick(S.me);P[k]={n:played(S.me)+1,p:pct(),m:`${S.me}: ${pct()}% в тесте «Как хорошо ты меня знаешь», попытка ${played(S.me)+1} из ${TRIES}\n${S.code}`};L.set('znay-plays',JSON.stringify(P));go('result',{gs})};
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.eye)return eye($(d.eye));
  if(d.do)return Promise.resolve().then(()=>DO[d.do](b)).catch(e=>fail('Не получилось: '+(e?.message||e)));
