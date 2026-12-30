@@ -133,7 +133,13 @@ const PRIZE=`<svg viewBox="0 0 320 210" aria-hidden="true"><circle cx="160" cy="
 const canText=(()=>{try{return!!navigator.share&&(!navigator.canShare||navigator.canShare({text:'1'}))}catch{return false}})();
 const sendText=async(t,b)=>{if(!canText)return copy(t,b);try{await navigator.share({text:t})}catch(e){if(e?.name!=='AbortError')await copy(t,b)}};
 const upTo=n=>n?`не больше ${n} ${n===1?'ошибки':'ошибок'}`:'ни одной ошибки';
-const claim=()=>{const z=W.z;return[`Задание на подарок № ${W.no}`,`Имя: ${W.me}`,`Результат: верно ${W.h} из ${W.n}`,`Сделать: ${z.kind.toLowerCase()}`,`Тема: ${z.topic}`,`В кадре: ${z.what}`,z.style&&`Стиль: ${z.style}`,`Формат: ${z.form.toLowerCase()}`,z.more&&`Пожелания: ${z.more}`,`Свои фото или видео: ${z.file==='Приложу'?'прикладываю':'нет'}`,W.code].filter(Boolean).join('\n')};
+// Сообщение победителя: ТЗ стоит отдельным блоком, а результат и код ответов ниже
+const T1='===== ТЗ =====',T2='===== КОНЕЦ ТЗ =====';
+const prompt1=z=>[`Создай ${z.kind.toLowerCase()}.`,`Тема: ${z.topic.trim()}`,`В кадре: ${z.what.trim()}`,z.style.trim()&&`Стиль: ${z.style.trim()}`,`Формат: ${z.form.toLowerCase()}`,z.more.trim()&&`Пожелания: ${z.more.trim()}`].filter(Boolean).join('\n');
+const claim=()=>[`Заявка на приз № ${W.no}`,`Имя: ${W.me}`,'',T1,prompt1(W.z),T2,'',`Свои фото или видео: ${W.z.file==='Приложу'?'прикладываю':'нет'}`,`Результат: верно ${W.h} из ${W.n}`,'Ответы (шифр для автора):',W.code].join('\n');
+// Достаёт из присланного сообщения только ТЗ
+const onlyTz=t=>{t=String(t||'').replace(/\r/g,'');const a=t.indexOf(T1),b=t.lastIndexOf(T2);if(a>=0&&b>a)return t.slice(a+T1.length,b).trim();
+ const o=/^Сделать: ([\s\S]*?)\n(?=Свои фото или видео:)/m.exec(t);return o?'Создай '+o[1].trim():''};
 // Готовый файл с правками: его отправляют через меню телефона или скачивают
 const newFile=()=>new File([doc($('css').textContent,D,$('code').textContent)],'index.html',{type:'text/html'});
 const canSend=(()=>{try{return!!navigator.canShare?.({files:[new File(['1'],'index.html',{type:'text/html'})]})}catch{return false}})();
@@ -141,6 +147,10 @@ const dock=()=>`${error()}${!dirty?'<button class="go" disabled>На сайте 
 // Поле пароля с глазом: показывает только то, что вводят сейчас
 const EYE=on=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="width:26px;margin:auto" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${on?'<path d="M4 20 20 4"/>':''}</svg>`;
 const pwBox=(id,l,ac)=>`<div class="pw"><label for="${id}">${l}</label><div><input id="${id}" data-pw type="password" autocomplete="${ac}" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" data-eye="${id}" aria-label="Показать пароль" aria-pressed="false">${EYE(false)}</button></div></div>`;
+// Вход автора по Face ID или отпечатку. Лицо и палец проверяет сам телефон, здесь хранится только номер ключа.
+let bio=false;const rnd=n=>crypto.getRandomValues(new Uint8Array(n)),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const face=()=>{try{const f=JSON.parse(L.get('znay-face')||'null');return bio&&f&&D.pw&&f.h===D.pw.h?f:null}catch{return null}};
+const FACE='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:30px;display:inline-block;vertical-align:-8px;margin-right:10px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M8.500 9v1.500M15.500 9v1.500M12 9v4h-1M9 16c2 1.500 4 1.500 6 0"/></svg>';
 const V={
 hello:()=>`<h1 tabindex="-1">Как хорошо ты меня знаешь?</h1>${ART}
 <h2 class="reg">Пройдите регистрацию</h2>
@@ -170,15 +180,15 @@ return`<h1 class="q" tabindex="-1">Задание на подарок</h1><p>М�
 <button class="go" data-do="claim">Готово</button><button class="link" data-do="hello">На главную</button>`},
 claim:()=>{const t=DATA.g.to.trim(),u=/^https:\/\/\S+$/.test(t)?t:/^@\w{4,}$/.test(t)?'https://t.me/'+t.slice(1):'';
 return`<h1 class="q" tabindex="-1">Сохрани и отправь автору</h1><p>Приз начнём делать, когда получим твоё задание. Отправь его ${t?'нам':'тому, кто прислал тебе ссылку на тест'}${W.z.file==='Приложу'?' вместе со своими фото или видео':''}${t?':':'.'}</p>${t?'<h2>':''}${u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:inherit">${esc(t)}</a>`:esc(t)}${t?'</h2>':''}
-<div class="sheet"><textarea id="msg" rows="11" readonly aria-label="Готовое задание">${esc(claim())}</textarea>${canText?'<button class="go" data-do="sendClaim">Отправить автору</button>':''}<button class="${canText?'':'go'}" data-do="copyClaim">Скопировать и сохранить</button></div>${W.z.file==='Приложу'?'<p>Свои фото или видео прикрепи следующим сообщением в том же чате.</p>':''}<button data-do="win">Изменить задание</button><button class="link" data-do="hello">На главную</button>`},
+<div class="sheet"><textarea id="msg" rows="14" readonly aria-label="Готовое задание">${esc(claim())}</textarea>${canText?'<button class="go" data-do="sendClaim">Отправить автору</button>':''}<button class="${canText?'':'go'}" data-do="copyClaim">Скопировать и сохранить</button></div>${W.z.file==='Приложу'?'<p>Свои фото или видео прикрепи следующим сообщением в том же чате.</p>':''}<button data-do="win">Изменить задание</button><button class="link" data-do="hello">На главную</button>`},
 check:()=>`<h1 class="q" tabindex="-1">Ответы игрока</h1><p>Вставь сюда сообщение, которое прислал игрок.</p><textarea id="ck" rows="5" aria-label="Сообщение игрока">${esc(S.ck||'')}</textarea>${error()}<button class="go" data-do="decode">Расшифровать</button><button class="back" data-do="admin">← Назад</button>`,
-report:()=>{const R=S.R;if(!R.ids)return`<h1 class="q" tabindex="-1">Прежняя версия вопросов</h1><p>Код настоящий, но после него вопросы добавляли или удаляли, поэтому сами ответы показать нельзя. Тогда было верно ${R.h} из ${R.n}, это ${Math.round(R.h/R.n*100)}%.</p><button class="go" data-do="again">Проверить другого</button><button class="link" data-do="admin">Назад к вопросам</button>`;
+report:()=>{const R=S.R,tz=onlyTz(S.ck),tzBox=tz?`<div class="sheet"><h2>ТЗ победителя</h2><p>Здесь только задание, без процента и кода. Его можно сразу вставить в генератор.</p><textarea id="tz" rows="8" readonly aria-label="Только ТЗ">${esc(tz)}</textarea><button class="sun" data-do="copyTz">Скопировать только ТЗ</button></div>`:'';if(!R.ids)return`<h1 class="q" tabindex="-1">Прежняя версия вопросов</h1><p>Код настоящий, но после него вопросы добавляли или удаляли, поэтому сами ответы показать нельзя. Тогда было верно ${R.h} из ${R.n}, это ${Math.round(R.h/R.n*100)}%.</p>${tzBox}<button class="go" data-do="again">Проверить другого</button><button class="link" data-do="admin">Назад к вопросам</button>`;
 const ok=k=>R.g[k]===DATA.q[R.ids[k]].a,all=R.ids.map((_,k)=>k),h=all.filter(ok).length,list=a=>a.map(k=>{const q=DATA.q[R.ids[k]];return`<div class="item"><b>${esc(q.q)}</b><span>Ответ игрока: ${esc(q.o[R.g[k]]??'нет')}</span>${ok(k)?'':`<span>Твой ответ: ${esc(q.o[q.a]??'не отмечен')}</span>`}</div>`}).join('');
 const e=R.n-h;return`<p>${esc(R.name)}, совпадение</p><div class="big">${Math.round(h/R.n*100)}%</div><h1 class="q" tabindex="-1">Верно ${h} из ${R.n}</h1>
 ${DATA.g.on?`<p class="err">${R.gs==='again'?'Этот игрок уже выиграл приз раньше, второй не положен.':e<=DATA.g.max?'Подарок положен: '+err(e)+'.':'Подарок не положен: '+err(e)+', допускается '+DATA.g.max+'.'}</p>`:''}
-<div class="sheet"><h2>Где ошибка</h2>${list(all.filter(k=>!ok(k)))||'<p>Ошибок нет.</p>'}</div><div class="sheet"><h2>Где угадано</h2>${list(all.filter(ok))||'<p>Совпадений нет.</p>'}</div>
+${tzBox}<div class="sheet"><h2>Где ошибка</h2>${list(all.filter(k=>!ok(k)))||'<p>Ошибок нет.</p>'}</div><div class="sheet"><h2>Где угадано</h2>${list(all.filter(ok))||'<p>Совпадений нет.</p>'}</div>
 <button class="go" data-do="again">Проверить другого</button><button class="link" data-do="admin">Назад к вопросам</button>`},
-login:()=>D.pw?`<h1 class="q" tabindex="-1">Вход для автора</h1>${pwBox('pw','Пароль','current-password')}${error()}<button class="go" data-do="check">Войти</button><button class="back" data-do="hello">← Назад</button>`
+login:()=>D.pw?`<h1 class="q" tabindex="-1">Вход для автора</h1>${face()?`<button class="go" data-do="faceIn">${FACE}Face ID или отпечаток</button><p>Или войди по паролю:</p>`:''}${pwBox('pw','Пароль','current-password')}${error()}<button class="${face()?'':'go'}" data-do="check">Войти по паролю</button><button class="back" data-do="hello">← Назад</button>`
 :`<h1 class="q" tabindex="-1">Придумай пароль</h1><p>Не короче 4 символов. Не бери пароль от почты или банка.</p>${pwBox('pw','Новый пароль','new-password')}${pwBox('pw2','Ещё раз','new-password')}${error()}<button class="go" data-do="setpw">Задать пароль и войти</button><button class="back" data-do="hello">← Назад</button>`,
 admin:()=>{const n=D.q.filter(q=>q.a!==null).length,ts=[...new Set(D.q.map(q=>q.t))];
 return`<h1 class="q" tabindex="-1">Вопросы и ответы</h1>${S.note?`<p class="err" role="status">${esc(S.note)}</p>`:''}
@@ -192,6 +202,7 @@ ${location.protocol.startsWith('http')?'':'<p class="err">Сейчас откр�
 <button data-do="add">Добавить вопрос</button>
 ${ts.map(t=>`<div class="sheet"><h2>${esc(t)}</h2>${D.q.map((q,i)=>[q,i]).filter(([q])=>q.t===t).map(([q,i])=>`<div class="item"><b>${esc(q.q)}</b><div class="chips">${q.o.map((o,k)=>`<button data-m="${i}" data-k="${k}" aria-pressed="${q.a===k}">${esc(o)}</button>`).join('')}</div><button class="link" data-e="${i}">Изменить вопрос</button></div>`).join('')}</div>`).join('')}
 <div class="sheet"><h2>Перенести настройки</h2><p>Если ответы уже отмечены в прежнем файле, выбери его: вопросы, ответы, контакт и пароль перейдут сюда.</p><label for="old">Прежний файл<input id="old" type="file" accept=".html,text/html"></label></div>
+${bio?`<div class="sheet"><h2>Быстрый вход</h2>${face()?'<p>На этом телефоне включён вход по Face ID или отпечатку. Пароль тоже работает.</p><button data-do="faceOff">Выключить</button>':'<p>Входи по лицу или отпечатку вместо пароля. Действует только на этом телефоне и в этом браузере.</p><button class="sun" data-do="faceOn">Включить Face ID или отпечаток</button>'}</div>`:''}
 <button class="link" data-do="reset">Сменить пароль</button>${dirty?`<button class="link" data-do="drop">${S.sure==='drop'?'Точно отменить? Нажми ещё раз':'Отменить несохранённые правки'}</button>`:''}
 <div class="dock">${dock()}</div>`},
 edit:()=>{const q=D.q[S.e];return`<h1 class="q" tabindex="-1">Вопрос</h1>
@@ -234,7 +245,7 @@ const bad=()=>{const e=D.q.findIndex(q=>!q.q.trim()||q.o.length<2||q.o.some(o=>!
 const DO={hello:()=>go('hello',{g:[],k:0,me:'',fn:'',ln:''}),win:()=>go('win'),admin:()=>go('admin'),again:()=>go('check',{ck:''}),
 decode(){const R=decode(S.ck);if(!R)return fail('Код не подошёл. Скопируй сообщение игрока целиком.','ck');go('report',{R})},
 claim(){const z=W.z;if(!z.topic.trim())return fail('Напиши тему.','ztopic');if(!z.what.trim())return fail('Опиши, что должно быть в кадре.','zwhat');go('claim')},
-copyClaim:b=>copy(claim(),b),sendClaim:b=>sendText(claim(),b),sendRes:b=>sendText(P['='+nick(S.me)].m,b),
+copyClaim:b=>copy(claim(),b),copyTz:b=>copy(onlyTz(S.ck),b),sendClaim:b=>sendText(claim(),b),sendRes:b=>sendText(P['='+nick(S.me)].m,b),
 retry(){W=null;WS={};keepWin();P={};L.set('znay-plays','');S.note='Готово: на этом телефоне все попытки обнулены, приз снова можно выиграть.';draw(true)},login:()=>{loadDraft();go('login',{note:S.note})},
 enter(){S.fn=S.fn.trim();S.ln=S.ln.trim();if(!S.fn)return fail('Напиши своё имя.','me');if(!S.ln)return fail('Напиши и фамилию: одинаковых имён много.','ln');S.me=S.fn+' '+S.ln;W=WS['='+nick(S.me)]||null;if(played(S.me)>=TRIES)return go('limit');
  let ids=live();if(!ids.length)return go('wait');if(DATA.n&&DATA.n<ids.length)ids=shuffle(ids).slice(0,DATA.n).sort((a,b)=>a-b);go(gift()?'intro':'quiz',{ids,g:[],k:0})},begin:()=>go('quiz',{g:[],k:0}),
@@ -243,6 +254,13 @@ more:()=>DO.enter(),copy:b=>copy(P['='+nick(S.me)].m,b),copyLast:b=>copy(P['='+n
 async check(b){const p=$('pw').value;wait(b);if(await hash(p,D.pw.s)===D.pw.h)enterAdmin();else fail('Пароль не подошёл.','pw')},
 async setpw(btn){const p=$('pw').value;if(p.length<4)return fail('Пароль слишком короткий.','pw');if(p!==$('pw2').value)return fail('Пароли не совпали.','pw2');
  wait(btn);const s=[...crypto.getRandomValues(new Uint8Array(16))];D.pw={s,h:await hash(p,s)};touch();S.note=S.note||'Пароль задан. Он заработает на сайте, когда туда загрузят обновлённый файл.';enterAdmin()},
+async faceOn(){try{const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Как хорошо ты меня знаешь'},user:{id:rnd(16),name:'Автор теста',displayName:'Автор теста'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},attestation:'none',timeout:60000}});
+ L.set('znay-face',JSON.stringify({id:b64(c.rawId),h:D.pw.h}));S.note=face()?'Готово! В следующий раз входи по Face ID или отпечатку.':'Телефон не дал сохранить быстрый вход. Пользуйся паролем.';S.err='';draw(true)}
+ catch(e){fail(e?.name==='NotAllowedError'?'Быстрый вход не включён: проверка отменена. Попробуй ещё раз.':'Этот браузер не поддержал быстрый вход. Открой сайт в Safari или Chrome.')}},
+faceOff(){L.set('znay-face','');S.note='Быстрый вход выключен. Входи по паролю.';draw(true)},
+async faceIn(){const f=face();if(!f)return draw();try{const c=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:un64(f.id),transports:['internal']}],userVerification:'required',timeout:60000}});
+ if(b64(c.rawId)!==f.id||!(new Uint8Array(c.response.authenticatorData)[32]&4))throw 0;enterAdmin()}
+ catch{fail('Лицо или отпечаток не подтверждены. Попробуй ещё раз или войди по паролю.')}},
 reset(){D.pw=null;go('login')},
 logout(){T.set('znay-admin','');go('hello')},
 add(){const t=D.q.at(-1)?.t||'Общее';D.q.push({t,q:'',o:['',''],a:null,id:D.nx++,v:0});touch();go('edit',{e:D.q.length-1})},
@@ -274,7 +292,8 @@ app.addEventListener('change',async e=>{if(e.target.id!=='old'||!e.target.files[
   if(!d.q.length||!d.q.every(q=>typeof q.q==='string'&&Array.isArray(q.o)&&q.o.length>1))throw 0;const pw=D.pw;D=norm(d);if(!D.pw)D.pw=pw;touch();
   go('admin',{note:`Перенёс настройки: вопросов ${D.q.length}, с твоими ответами ${D.q.filter(q=>q.a!==null).length}. Теперь отправь или скачай обновлённый файл.`})}
  catch{fail('Это не файл теста. Выбери index.html, который скачивал раньше.')}});
-app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(e.target.id==='me')return $('ln').focus();app.querySelector('.go')?.click()}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(e.target.id==='me')return $('ln').focus();(app.querySelector('[data-do=check]')||app.querySelector('.go'))?.click()}});
 const boot=()=>{if(T.get('znay-admin')&&DATA.pw){loadDraft();S.v='admin'}draw()};
 boot();
+(async()=>{bio=!!(window.isSecureContext&&await window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.());if(bio&&(S.v==='admin'||S.v==='login'&&!$('pw')?.value))draw()})().catch(()=>{});
 }</script></body></html>
