@@ -92,7 +92,10 @@ const verdict=p=>p>=90?'Знаешь меня как себя':p>=70?'Ты оч�
 const error=()=>S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:'';
 const ART=`<svg viewBox="0 0 600 330" aria-hidden="true"><circle cx="300" cy="215" r="205" fill="#ff8566"/><path d="M0 330c0-62 44-88 104-90l70 0c52 6 78 40 80 90z" fill="#16294a"/><path d="M96 200h70v52c-18 22-54 20-70 0z" fill="#d98c5f"/><path d="M66 128c0-50 36-78 82-78 44 0 70 28 70 66l0 18 20 28c3 5 0 9-6 9h-12v22c0 18-12 26-30 26h-40c-50 0-84-38-84-91z" fill="#f4b183"/><path d="M58 178c-26-76 14-146 92-146 44 0 74 22 72 54-32 14-62 10-84 2 2 26-8 40-22 46-6 22-12 40-24 60z" fill="#5a2a27"/><circle cx="188" cy="124" r="7" fill="#16294a"/><path d="M190 180c10 6 20 4 28-2" fill="none" stroke="#16294a" stroke-width="5" stroke-linecap="round"/><path d="M600 330c0-62-44-88-104-90h-70c-52 6-78 40-80 90z" fill="#ffd23f"/><path d="M504 200h-70v52c18 22 54 20 70 0z" fill="#b9774f"/><path d="M534 128c0-50-36-78-82-78-44 0-70 28-70 66v18l-20 28c-3 5 0 9 6 9h12v22c0 18 12 26 30 26h40c50 0 84-38 84-91z" fill="#d6955f"/><path d="M544 166c18-70-10-134-88-134-46 0-80 20-78 48 32 14 74 10 104-2 2 24 12 34 22 38 2 22 4 34 14 50z" fill="#16294a"/><circle cx="412" cy="124" r="7" fill="#16294a"/><path d="M410 180c-10 6-20 4-28-2" fill="none" stroke="#16294a" stroke-width="5" stroke-linecap="round"/><path d="M238 22h62a16 16 0 0 1 16 16v44a16 16 0 0 1-16 16h-34l-22 20 2-20h-8a16 16 0 0 1-16-16V38a16 16 0 0 1 16-16z" fill="#fff6ee"/><text x="269" y="80" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="600" font-size="52" fill="#16294a">?</text><path d="M330 158c-30-20-40-34-34-50 6-14 26-14 34 2 8-16 28-16 34-2 6 16-4 30-34 50z" fill="#fff6ee"/></svg>`;
 const claim=()=>{const z=W.z;return[`Задание на подарок № ${W.no}`,`Имя: ${W.me}`,`Результат: верно ${W.h} из ${W.n}`,`Сделать: ${z.kind.toLowerCase()}`,`Тема: ${z.topic}`,`В кадре: ${z.what}`,z.style&&`Стиль: ${z.style}`,`Формат: ${z.form.toLowerCase()}`,z.more&&`Пожелания: ${z.more}`,`Свои фото или видео: ${z.file==='Приложу'?'прикладываю':'нет'}`,W.code].filter(Boolean).join('\n')};
-const label=()=>!dirty?'На сайте последняя версия':'Скачать обновлённый файл';
+// Готовый файл с правками: его отправляют через меню телефона или скачивают
+const newFile=()=>new File([doc($('css').textContent,D,$('code').textContent)],'index.html',{type:'text/html'});
+const canSend=(()=>{try{return!!navigator.canShare?.({files:[new File(['1'],'index.html',{type:'text/html'})]})}catch{return false}})();
+const dock=()=>`${error()}${!dirty?'<button class="go" disabled>На сайте последняя версия</button>':(canSend?'<button class="go" data-do="send">Отправить файл</button><button data-do="save">Скачать на телефон</button>':'<button class="go" data-do="save">Скачать обновлённый файл</button>')}<button data-do="logout">Выйти</button>`;
 // Поле пароля с глазом: показывает только то, что вводят сейчас
 const EYE=on=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="width:26px;margin:auto" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${on?'<path d="M4 20 20 4"/>':''}</svg>`;
 const pwBox=(id,l,ac)=>`<div class="pw"><label for="${id}">${l}</label><div><input id="${id}" data-pw type="password" autocomplete="${ac}" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" data-eye="${id}" aria-label="Показать пароль" aria-pressed="false">${EYE(false)}</button></div></div>`;
@@ -142,7 +145,7 @@ ${location.protocol.startsWith('http')?'':'<p class="err">Сейчас откр�
 ${ts.map(t=>`<div class="sheet"><h2>${esc(t)}</h2>${D.q.map((q,i)=>[q,i]).filter(([q])=>q.t===t).map(([q,i])=>`<div class="item"><b>${esc(q.q)}</b><div class="chips">${q.o.map((o,k)=>`<button data-m="${i}" data-k="${k}" aria-pressed="${q.a===k}">${esc(o)}</button>`).join('')}</div><button class="link" data-e="${i}">Изменить вопрос</button></div>`).join('')}</div>`).join('')}
 <div class="sheet"><h2>Перенести настройки</h2><p>Если ответы уже отмечены в прежнем файле, выбери его: вопросы, ответы, контакт и пароль перейдут сюда.</p><label for="old">Прежний файл<input id="old" type="file" accept=".html,text/html"></label></div>
 <button class="link" data-do="reset">Сменить пароль</button>${dirty?`<button class="link" data-do="drop">${S.sure==='drop'?'Точно отменить? Нажми ещё раз':'Отменить несохранённые правки'}</button>`:''}
-<div class="dock">${error()}<button class="go" data-do="save" ${dirty?'':'disabled'}>${label()}</button><button data-do="logout">Выйти</button></div>`},
+<div class="dock">${dock()}</div>`},
 edit:()=>{const q=D.q[S.e];return`<h1 class="q" tabindex="-1">Вопрос</h1>
 <label for="eq">Текст вопроса<textarea id="eq" rows="3" maxlength="200">${esc(q.q)}</textarea></label>
 <label for="et">Тема<input id="et" maxlength="40" value="${esc(q.t)}"></label>
@@ -179,6 +182,7 @@ const enterAdmin=()=>{const n=S.note;T.set('znay-admin','1');go('admin',{note:n}
 const copy=async(txt,b)=>{const old=b.textContent;try{await navigator.clipboard.writeText(txt);b.textContent='Скопировано'}
  catch{let a=$('msg');if(!a){a=document.createElement('textarea');a.id='msg';a.rows=4;a.readOnly=true;a.value=txt;b.before(a)}a.focus();a.select();b.textContent='Выдели текст и скопируй'}setTimeout(()=>b.textContent=old,2500)};
 const wait=b=>{b.disabled=true;b.textContent='Проверяю…'};
+const bad=()=>{const e=D.q.findIndex(q=>!q.q.trim()||q.o.length<2||q.o.some(o=>!o.trim()));if(e<0)return false;go('edit',{e,err:'Этот вопрос заполнен не до конца.'});return true};
 const DO={hello:()=>go('hello',{g:[],k:0,me:''}),win:()=>go('win'),admin:()=>go('admin'),again:()=>go('check',{ck:''}),
 decode(){const R=decode(S.ck);if(!R)return fail('Код не подошёл. Скопируй сообщение игрока целиком.','ck');go('report',{R})},
 claim(){const z=W.z;if(!z.topic.trim())return fail('Напиши тему.','ztopic');if(!z.what.trim())return fail('Опиши, что должно быть в кадре.','zwhat');go('claim')},
@@ -190,7 +194,7 @@ back(){if(S.k){S.k--;draw(true)}else go('hello')},
 copy:b=>copy(`${S.me}: ${pct()}% в тесте «Как хорошо ты меня знаешь»\n${S.code}`,b),
 async check(b){const p=$('pw').value;wait(b);if(await hash(p,D.pw.s)===D.pw.h)enterAdmin();else fail('Пароль не подошёл.','pw')},
 async setpw(btn){const p=$('pw').value;if(p.length<4)return fail('Пароль слишком короткий.','pw');if(p!==$('pw2').value)return fail('Пароли не совпали.','pw2');
- wait(btn);const s=[...crypto.getRandomValues(new Uint8Array(16))];D.pw={s,h:await hash(p,s)};touch();S.note=S.note||'Пароль задан. Он заработает на сайте, когда загрузишь обновлённый файл.';enterAdmin()},
+ wait(btn);const s=[...crypto.getRandomValues(new Uint8Array(16))];D.pw={s,h:await hash(p,s)};touch();S.note=S.note||'Пароль задан. Он заработает на сайте, когда туда загрузят обновлённый файл.';enterAdmin()},
 reset(){D.pw=null;go('login')},
 logout(){T.set('znay-admin','');go('hello')},
 add(){const t=D.q.at(-1)?.t||'Общее';D.q.push({t,q:'',o:['',''],a:null,id:D.nx++,v:0});touch();go('edit',{e:D.q.length-1})},
@@ -199,9 +203,10 @@ ok(){const q=D.q[S.e];q.q=q.q.trim();q.t=q.t.trim()||'Общее';if(!q.q)return
  const i=q.o.findIndex(o=>!o.trim());if(i>=0)return fail('Заполни вариант или удали его.','o'+i);q.o=q.o.map(o=>o.trim());touch();const e=S.e;go('admin');app.querySelector(`[data-e="${e}"]`)?.scrollIntoView({block:'center'})},
 del(){if(S.sure!=='del'){S.sure='del';return draw()}D.q.splice(S.e,1);touch();go('admin')},
 drop(){if(S.sure!=='drop'){S.sure='drop';return draw()}const pw=D.pw;D=clone(DATA);if(!D.pw)D.pw=pw;touch();go('admin')},
-save(){const bad=D.q.findIndex(q=>!q.q.trim()||q.o.length<2||q.o.some(o=>!o.trim()));if(bad>=0)return go('edit',{e:bad,err:'Этот вопрос заполнен не до конца.'});
- const u=URL.createObjectURL(new Blob([doc($('css').textContent,D,$('code').textContent)],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='index.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
- S.note='Файл скачан. Загрузи его на GitHub вместо старого. Друзьям отправляй ссылку на сайт, а не файл.';draw(true)}};
+async send(){if(bad())return;try{await navigator.share({files:[newFile()]});S.note='Файл передан в выбранное приложение. Правки появятся на сайте, когда файл туда загрузят.';draw(true)}
+ catch(e){if(e?.name!=='AbortError')fail('Меню отправки не открылось. Нажми «Скачать на телефон» и отправь файл из «Загрузок».')}},
+save(){if(bad())return;const u=URL.createObjectURL(newFile()),a=document.createElement('a');a.href=u;a.download='index.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ S.note='Скачивание началось. Ищи index.html в «Файлы» → «Загрузки» и отправь его. На сайте правки появятся, когда файл туда загрузят.';draw(true)}};
 const finish=()=>{let gs='off';if(gift()){const h=hits(),n=S.ids.length;gs=L.get('znay-try')?'again':n-h<=DATA.g.max?'win':'lose';L.set('znay-try','1');S.gs=gs;if(gs==='win'){W={code:S.code=encode(),no:[...crypto.getRandomValues(new Uint8Array(6))].map(x=>'ABCDEFGHKLMNPRSTUVWXYZ2345679'[x%29]).join(''),me:S.me,h,n,z:{kind:'Изображение',topic:'',what:'',style:'',form:'Вертикальный',more:'',file:'Без них'}};keepWin()}}if(gs!=='win'){S.gs=gs;S.code=encode()}go('result',{gs})};
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.eye)return eye($(d.eye));
@@ -215,11 +220,11 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  else if(d.e)return go('edit',{e:+d.e});
  else if(d.x){const q=D.q[S.e],x=+d.x;q.o.splice(x,1);q.v++;q.a=q.a===x?null:q.a>x?q.a-1:q.a}
  S.note='';S.err='';touch();draw();if(f)app.querySelector(f)?.focus({preventScroll:true})});
-app.addEventListener('input',e=>{const t=e.target;if(t.id==='me')S.me=t.value;else if(t.id==='ck')S.ck=t.value;else if(t.dataset.f){W.z[t.dataset.f]=t.value;keepWin()}else if(t.id==='gto'){D.g.to=t.value;touch();const b=app.querySelector('[data-do=save]');if(b){b.disabled=!dirty;b.textContent=label()}}else if(t.id==='eq'){D.q[S.e].q=t.value;touch()}else if(t.id==='et'){D.q[S.e].t=t.value;touch()}else if(t.dataset.o){D.q[S.e].o[+t.dataset.o]=t.value;touch()}});
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='me')S.me=t.value;else if(t.id==='ck')S.ck=t.value;else if(t.dataset.f){W.z[t.dataset.f]=t.value;keepWin()}else if(t.id==='gto'){D.g.to=t.value;touch();const b=app.querySelector('.dock');if(b)b.innerHTML=dock()}else if(t.id==='eq'){D.q[S.e].q=t.value;touch()}else if(t.id==='et'){D.q[S.e].t=t.value;touch()}else if(t.dataset.o){D.q[S.e].o[+t.dataset.o]=t.value;touch()}});
 app.addEventListener('change',async e=>{if(e.target.id!=='old'||!e.target.files[0])return;
  try{const x=new DOMParser().parseFromString(await e.target.files[0].text(),'text/html').getElementById('data'),d=JSON.parse(x.textContent);
   if(!d.q.length||!d.q.every(q=>typeof q.q==='string'&&Array.isArray(q.o)&&q.o.length>1))throw 0;const pw=D.pw;D=norm(d);if(!D.pw)D.pw=pw;touch();
-  go('admin',{note:`Перенёс настройки: вопросов ${D.q.length}, с твоими ответами ${D.q.filter(q=>q.a!==null).length}. Теперь скачай обновлённый файл.`})}
+  go('admin',{note:`Перенёс настройки: вопросов ${D.q.length}, с твоими ответами ${D.q.filter(q=>q.a!==null).length}. Теперь отправь или скачай обновлённый файл.`})}
  catch{fail('Это не файл теста. Выбери index.html, который скачивал раньше.')}});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();app.querySelector('.go')?.click()}});
 const boot=()=>{if(T.get('znay-admin')&&DATA.pw){loadDraft();S.v='admin'}draw()};
