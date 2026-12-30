@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Как хорошо ты меня знаешь</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Как хорошо ты меня знаешь?">
+<meta property="og:description" content="Угадай мои ответы и узнай свой процент совпадения.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff6b4a'/%3E%3Cpath d='M32 52C12 38 8 28 12 19c4-8 16-8 20 2 4-10 16-10 20-2 4 9 0 19-20 33z' fill='%23fff6ee'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@600&display=swap" media="print" onload="this.media='all'">
+<style id="css">
+:root{color-scheme:light;--red:#ff6b4a;--ink:#16294a;--sun:#ffd23f;--paper:#fff6ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:var(--ink);font:500 17px/1.5 'Golos Text',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,'Golos Text',sans-serif;font-weight:600;line-height:1.12;margin:0;overflow-wrap:anywhere;outline:0}
+h1{font-size:clamp(30px,8vw,50px)}h1.q{font-size:clamp(25px,6.6vw,40px)}h2{font-size:clamp(20px,5.2vw,28px)}
+p{margin:0}svg{width:100%;height:auto;display:block}
+main{max-width:680px;margin:auto;padding:24px 18px 40px;display:grid;gap:20px}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:52px;border:2px solid var(--ink);border-radius:16px;background:var(--paper);padding:12px 18px;cursor:pointer;font-weight:600}
+button.go{background:var(--ink);color:#fff}button.sun,[aria-pressed=true]{background:var(--sun)}
+button.link{background:none;border:0;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 0;justify-self:start}
+button.quiet{background:none;border:0;font-size:13px;font-weight:400;min-height:44px;padding:8px 14px;justify-self:center}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+input,textarea{width:100%;border:2px solid var(--ink);border-radius:16px;background:#fff;padding:13px 16px;min-height:52px}
+input.name{font-size:24px;min-height:66px;font-weight:600}
+label{display:grid;gap:8px;font-weight:600}label.lead{font:600 clamp(22px,6vw,32px)/1.15 Unbounded,'Golos Text',sans-serif;gap:14px}
+.opts{display:grid;gap:12px}.opts button{text-align:left;min-height:62px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:8px 14px;text-align:left;border-radius:14px}
+.pw{display:grid;gap:8px}.pw>div{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:8px}.pw button{padding:0}
+.bar{height:14px;border-radius:9px;background:#fff6ee80;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.sheet{background:var(--paper);border-radius:22px;padding:18px;display:grid;gap:14px}
+.big{font:600 clamp(76px,25vw,150px)/1 Unbounded,sans-serif}
+.item{border-top:2px solid #16294a26;padding-top:14px;display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px}.opt button{padding:0}
+.err{background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px}
+.dock{position:sticky;bottom:0;background:var(--red);padding-block:12px;display:grid;gap:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"></main><noscript><main><h1>Как хорошо ты меня знаешь?</h1><p>Здесь тест не запускается: открыт файл, а не сайт. Попроси у автора ссылку и открой её в Safari или Chrome.</p></main></noscript>
+<script type="application/json" id="data">{"pw":null,"n":0,"q":[{"t":"Общее","q":"Я сова или жаворонок?","o":["Сова","Жаворонок","Зависит от дня","Вечно хочу спать"],"a":null},{"t":"Общее","q":"Какое время года я люблю больше всего?","o":["Зима","Весна","Лето","Осень"],"a":null},{"t":"Общее","q":"Где мне лучше всего отдыхается?","o":["На море","В горах или в лесу","В большом городе","Дома"],"a":null},{"t":"Общее","q":"Кто мне ближе?","o":["Кошки","Собаки","И те и другие","Лучше без животных"],"a":null},{"t":"Общее","q":"Насколько я пунктуальный человек?","o":["Прихожу заранее","Прихожу минута в минуту","Немного опаздываю","Опаздываю всегда"],"a":null},{"t":"Умения","q":"Что у меня получается лучше всего?","o":["Чинить и мастерить","Готовить","Рисовать и придумывать","Договариваться с людьми"],"a":null},{"t":"Умения","q":"Сломалась полка. Мои действия?","o":["Починю сразу","Починю, но когда-нибудь","Позову того, кто умеет","Куплю новую"],"a":null},{"t":"Умения","q":"Какое блюдо я точно приготовлю без рецепта?","o":["Яичницу или бутерброд","Суп или борщ","Мясо или шашлык","Пирог или десерт"],"a":null},{"t":"Умения","q":"Как я ориентируюсь в незнакомом городе?","o":["Отлично, по памяти","Только по навигатору","Спрашиваю прохожих","Сразу теряюсь"],"a":null},{"t":"Умения","q":"Как я осваиваю новую технику?","o":["Читаю инструкцию","Нажимаю на всё подряд","Смотрю видео","Прошу показать"],"a":null},{"t":"Музыка","q":"Я играю на музыкальном инструменте?","o":["Да, уверенно","Немного","Нет, но хочу научиться","Нет и не тянет"],"a":null},{"t":"Музыка","q":"Когда я пою?","o":["Всегда и везде","Только без свидетелей","В караоке с компанией","Никогда"],"a":null},{"t":"Музыка","q":"Какая музыка мне ближе?","o":["Рок","Поп и танцевальная","Рэп и хип-хоп","Классика, джаз или шансон"],"a":null},{"t":"Музыка","q":"Заиграла любимая песня. Что я делаю?","o":["Танцую","Подпеваю","Делаю громче и слушаю","Ничего особенного"],"a":null},{"t":"Музыка","q":"Как у меня со слухом и ритмом?","o":["Есть и слух, и ритм","Слух есть, ритма нет","Ритм есть, слуха нет","Медведь на ухо наступил"],"a":null},{"t":"Характер","q":"Как я веду себя в споре?","o":["Уступаю","Стою на своём","Отшучиваюсь","Замолкаю и ухожу"],"a":null},{"t":"Характер","q":"Как я принимаю важные решения?","o":["Быстро, по чутью","Долго всё взвешиваю","Советуюсь с близкими","Тяну до последнего"],"a":null},{"t":"Характер","q":"Что я делаю, когда обижаюсь?","o":["Говорю прямо","Молчу и жду","Быстро отхожу","Делаю вид, что всё хорошо"],"a":null},{"t":"Характер","q":"Насколько я терпеливый человек?","o":["Терпение железное","Хватает надолго","Закипаю быстро","Зависит от того, с кем"],"a":null},{"t":"Характер","q":"Какая черта во мне самая сильная?","o":["Доброта","Упорство","Чувство юмора","Спокойствие"],"a":null},{"t":"Активность","q":"Как проходит мой идеальный выходной?","o":["На диване","В поездке или на прогулке","В гостях или с гостями","За делами и увлечениями"],"a":null},{"t":"Активность","q":"Как у меня со спортом?","o":["Занимаюсь регулярно","Начинаю и бросаю","Смотрю по телевизору","Хожу пешком, и хватит"],"a":null},{"t":"Активность","q":"Друзья зовут в поход завтра утром. Мой ответ?","o":["Уже собираю рюкзак","Пойду, если уговорят","Лучше в другой раз","Точно нет"],"a":null},{"t":"Активность","q":"Лифт сломан, мне нужно на шестой этаж. Что дальше?","o":["Взбегу и не замечу","Поднимусь с передышкой","Поднимусь и поворчу","Подожду, пока починят"],"a":null},{"t":"Активность","q":"Когда у меня больше всего энергии?","o":["Утром","Днём","Вечером","Ночью"],"a":null},{"t":"Общение","q":"Я в новой компании. Как себя веду?","o":["Заговорю первым делом со всеми","Подожду, пока заговорят со мной","Найду одного собеседника","Захочу домой"],"a":null},{"t":"Общение","q":"Как мне удобнее общаться?","o":["По телефону","Перепиской","Голосовыми","Только вживую"],"a":null},{"t":"Общение","q":"Как быстро я отвечаю на сообщения?","o":["Сразу","В течение дня","Прочитаю и забуду","Когда напомнят"],"a":null},{"t":"Общение","q":"Кто я в компании друзей?","o":["Душа компании","Организатор","Слушатель","Тот, кто уходит первым"],"a":null},{"t":"Общение","q":"Другу плохо. Что я сделаю?","o":["Сразу приеду","Выслушаю","Дам совет","Постараюсь рассмешить"],"a":null},{"t":"Привычки и вкусы","q":"Что я выберу утром?","o":["Чай","Кофе","Воду или сок","Ещё пять минут сна"],"a":null},{"t":"Привычки и вкусы","q":"Сладкое или солёное: что выберу я?","o":["Сладкое","Солёное","Острое","Всё сразу"],"a":null},{"t":"Привычки и вкусы","q":"Что быстрее всего выводит меня из себя?","o":["Опоздания","Враньё","Беспорядок","Шум и суета"],"a":null},{"t":"Привычки и вкусы","q":"Что творится у меня на столе?","o":["Идеальный порядок","Творческий беспорядок","Полный хаос","Убираю перед гостями"],"a":null},{"t":"Привычки и вкусы","q":"Какое кино я включу вечером?","o":["Комедию","Боевик или фантастику","Драму или мелодраму","Ужасы или детектив"],"a":null},{"t":"Мечты и страхи","q":"На что я потрачу неожиданный выигрыш?","o":["На путешествие","На дом или машину","На близких","Отложу"],"a":null},{"t":"Мечты и страхи","q":"Какую суперспособность я выберу?","o":["Летать","Читать мысли","Становиться невидимкой","Перемещаться во времени"],"a":null},{"t":"Мечты и страхи","q":"Чего я боюсь больше всего?","o":["Высоты","Насекомых или змей","Темноты или одиночества","Выступать перед людьми"],"a":null},{"t":"Мечты и страхи","q":"Где мне хотелось бы жить?","o":["В большом городе","В своём доме за городом","У моря","Там, где живу сейчас"],"a":null},{"t":"Мечты и страхи","q":"Что для меня важнее всего?","o":["Семья","Свобода","Любимое дело","Спокойствие"],"a":null}]}</script>
+<script id="code">{
+// Страница целиком: по этой функции кнопка «Скачать обновлённый файл» собирает новую версию
+const doc=(css,data,code)=>`<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Как хорошо ты меня знаешь</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Как хорошо ты меня знаешь?">
+<meta property="og:description" content="Угадай мои ответы и узнай свой процент совпадения.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff6b4a'/%3E%3Cpath d='M32 52C12 38 8 28 12 19c4-8 16-8 20 2 4-10 16-10 20-2 4 9 0 19-20 33z' fill='%23fff6ee'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@600&display=swap" media="print" onload="this.media='all'">
+<style id="css">${css}</style></head><body><main id="app"></main><noscript><main><h1>Как хорошо ты меня знаешь?</h1><p>Здесь тест не запускается: открыт файл, а не сайт. Попроси у автора ссылку и открой её в Safari или Chrome.</p></main></noscript>
+<script type="application/json" id="data">${JSON.stringify(data).replace(/</g,'\\u003c')}<\/script>
+<script id="code">${code}<\/script></body></html>
+`;
+const $=i=>document.getElementById(i),app=$('app');
+const DATA=JSON.parse($('data').textContent),clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const box=(st)=>({get(k){try{return st().getItem(k)||''}catch{return''}},set(k,v){try{v?st().setItem(k,v):st().removeItem(k)}catch{}}});
+const L=box(()=>localStorage),T=box(()=>sessionStorage);
+// Настройки подарка: включён ли, сколько ошибок допускается, куда присылать заявку
+const norm=d=>{const g={on:true,max:3,to:'',...d.g};d.q.forEach((q,i)=>{q.id??=i;q.v??=0});d.nx??=d.q.length;delete d.g;d.g=g;return d};norm(DATA);
+// Код ответов: имя, выбранные варианты и результат в одной короткой строке. Пишется скрытым, читается только в админке.
+const A58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const h16=a=>{let h=40503;for(const x of a)h=Math.imul(h^x,16777619)>>>0;return[h>>>24&255,h>>>16&255]};
+const stream=(n,len)=>{let x=(n+1)*2654435761>>>0;return Array.from({length:len},()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x>>>11&255})};
+// Отпечаток набора вопросов: правка текста его не меняет, добавление и удаление меняют
+const print=d=>h16(d.q.flatMap(q=>[q.id&255,q.id>>8,q.v,q.o.length]));
+const encode=()=>{const N=DATA.q.length,part=S.ids.length<N,m=Array(Math.ceil(N/8)).fill(0);S.ids.forEach(i=>m[i>>3]|=1<<(i&7));
+ const bits=S.g.map(v=>v.toString(2).padStart(3,'0')).join('').padEnd(Math.ceil(S.g.length*3/8)*8,'0'),a=bits.match(/.{8}/g).map(x=>parseInt(x,2));
+ const b=[...print(DATA),(part?1:0)|({win:2,lose:4,again:6}[S.gs]||0),S.ids.length,hits(),...(part?m:[]),...a,...new TextEncoder().encode(S.me)];
+ const p=[...h16(b),...b],n=crypto.getRandomValues(new Uint8Array(1))[0],k=stream(n,p.length);
+ let v=1n;for(const x of[n,...p.map((x,i)=>x^k[i])])v=v*256n+BigInt(x);let t='';while(v){t=A58[Number(v%58n)]+t;v/=58n}return'OTVET-'+t};
+const decode=txt=>{const m=/OTVET-([1-9A-HJ-NP-Za-km-z]+)/.exec(txt||'');if(!m||m[1].length>400)return null;
+ let v=0n;for(const c of m[1])v=v*58n+BigInt(A58.indexOf(c));const r=[];while(v){r.unshift(Number(v%256n));v/=256n}
+ if(r.shift()!==1||r.length<9)return null;const k=stream(r[0],r.length-1),p=r.slice(1).map((x,i)=>x^k[i]),b=p.slice(2);if(h16(b).join()!==p.slice(0,2).join())return null;
+ const n=b[3],out={n,h:b[4],gs:['off','win','lose','again'][b[2]>>1&3],name:'',ids:null,g:[]},same=print(DATA).join()===b.slice(0,2).join();
+ if(!same)return out;const N=DATA.q.length;let i=5;out.ids=DATA.q.map((_,k)=>k);if(b[2]&1){const M=b.slice(5,i+=Math.ceil(N/8));out.ids=out.ids.filter(k=>M[k>>3]>>(k&7)&1)}
+ const L8=Math.ceil(n*3/8),bits=b.slice(i,i+L8).map(x=>x.toString(2).padStart(8,'0')).join('');out.g=out.ids.map((_,k)=>parseInt(bits.slice(k*3,k*3+3),2));out.name=new TextDecoder().decode(new Uint8Array(b.slice(i+L8)));return out};
+const gift=()=>DATA.g.on&&!!DATA.g.to.trim();
+const err=n=>n+' '+(n%10===1&&n%100!==11?'ошибка':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'ошибки':'ошибок');
+let W=null;try{W=JSON.parse(L.get('znay-win')||'null')}catch{}
+const keepWin=()=>L.set('znay-win',W?JSON.stringify(W):'');
+L.set('znay-name','');
+let D=clone(DATA),dirty=false;
+let S={code:'',v:'hello',me:'',gs:'off',ids:[],g:[],k:0,e:0,err:'',note:'',sure:''};
+const live=()=>DATA.q.map((q,i)=>i).filter(i=>DATA.q[i].a!==null);
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const hits=()=>S.g.filter((v,k)=>v===DATA.q[S.ids[k]].a).length,pct=()=>Math.round(hits()/S.ids.length*100);
+const verdict=p=>p>=90?'Знаешь меня как себя':p>=70?'Ты очень близкий человек':p>=50?'Знаешь неплохо, но сюрпризы есть':p>=30?'Нам пора чаще разговаривать':'Самое время познакомиться заново';
+const error=()=>S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:'';
+const ART=`<svg viewBox="0 0 600 330" aria-hidden="true"><circle cx="300" cy="215" r="205" fill="#ff8566"/><path d="M0 330c0-62 44-88 104-90l70 0c52 6 78 40 80 90z" fill="#16294a"/><path d="M96 200h70v52c-18 22-54 20-70 0z" fill="#d98c5f"/><path d="M66 128c0-50 36-78 82-78 44 0 70 28 70 66l0 18 20 28c3 5 0 9-6 9h-12v22c0 18-12 26-30 26h-40c-50 0-84-38-84-91z" fill="#f4b183"/><path d="M58 178c-26-76 14-146 92-146 44 0 74 22 72 54-32 14-62 10-84 2 2 26-8 40-22 46-6 22-12 40-24 60z" fill="#5a2a27"/><circle cx="188" cy="124" r="7" fill="#16294a"/><path d="M190 180c10 6 20 4 28-2" fill="none" stroke="#16294a" stroke-width="5" stroke-linecap="round"/><path d="M600 330c0-62-44-88-104-90h-70c-52 6-78 40-80 90z" fill="#ffd23f"/><path d="M504 200h-70v52c18 22 54 20 70 0z" fill="#b9774f"/><path d="M534 128c0-50-36-78-82-78-44 0-70 28-70 66v18l-20 28c-3 5 0 9 6 9h12v22c0 18 12 26 30 26h40c50 0 84-38 84-91z" fill="#d6955f"/><path d="M544 166c18-70-10-134-88-134-46 0-80 20-78 48 32 14 74 10 104-2 2 24 12 34 22 38 2 22 4 34 14 50z" fill="#16294a"/><circle cx="412" cy="124" r="7" fill="#16294a"/><path d="M410 180c-10 6-20 4-28-2" fill="none" stroke="#16294a" stroke-width="5" stroke-linecap="round"/><path d="M238 22h62a16 16 0 0 1 16 16v44a16 16 0 0 1-16 16h-34l-22 20 2-20h-8a16 16 0 0 1-16-16V38a16 16 0 0 1 16-16z" fill="#fff6ee"/><text x="269" y="80" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="600" font-size="52" fill="#16294a">?</text><path d="M330 158c-30-20-40-34-34-50 6-14 26-14 34 2 8-16 28-16 34-2 6 16-4 30-34 50z" fill="#fff6ee"/></svg>`;
+const claim=()=>{const z=W.z;return[`Задание на подарок № ${W.no}`,`Имя: ${W.me}`,`Результат: верно ${W.h} из ${W.n}`,`Сделать: ${z.kind.toLowerCase()}`,`Тема: ${z.topic}`,`В кадре: ${z.what}`,z.style&&`Стиль: ${z.style}`,`Формат: ${z.form.toLowerCase()}`,z.more&&`Пожелания: ${z.more}`,`Свои фото или видео: ${z.file==='Приложу'?'прикладываю':'нет'}`,W.code].filter(Boolean).join('\n')};
+const label=()=>!dirty?'На сайте последняя версия':'Скачать обновлённый файл';
+// Поле пароля с глазом: показывает только то, что вводят сейчас
+const EYE=on=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="width:26px;margin:auto" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${on?'<path d="M4 20 20 4"/>':''}</svg>`;
+const pwBox=(id,l,ac)=>`<div class="pw"><label for="${id}">${l}</label><div><input id="${id}" data-pw type="password" autocomplete="${ac}" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" data-eye="${id}" aria-label="Показать пароль" aria-pressed="false">${EYE(false)}</button></div></div>`;
+const V={
+hello:()=>`<h1 tabindex="-1">Как хорошо ты меня знаешь?</h1>${ART}
+<label class="lead" for="me">Введи своё имя<input class="name" id="me" maxlength="24" autocomplete="off" enterkeyhint="go" value="${esc(S.me)}"></label>${error()}
+<button class="go" data-do="enter">Дальше</button>${gift()?`<div class="sheet"><h2>Подарок победителю</h2><p>${DATA.g.max?`Не больше ${DATA.g.max} ${DATA.g.max===1?'ошибки':'ошибок'}`:'Ни одной ошибки'}, и мы бесплатно сгенерируем для тебя изображение или видео на твою тему. Засчитывается первая попытка на этом телефоне. Количество подарков ограничено.</p></div>`:''}${W&&gift()?'<button class="sun" data-do="win">Открыть заявку на подарок</button>':''}<button class="quiet" data-do="login">для автора</button>`,
+wait:()=>`<h1 tabindex="-1">Тест ещё готовится</h1><p>${esc(S.me)}, загляни чуть позже: автор пока отмечает свои ответы.</p><button class="link" data-do="hello">Назад</button>`,
+quiz:()=>{const q=DATA.q[S.ids[S.k]],n=S.ids.length;return`<div class="row"><span>${esc(q.t)}</span><span>${S.k+1} из ${n}</span></div><div class="bar"><i style="width:${(S.k+1)/n*100}%"></i></div>
+<h1 class="q" tabindex="-1">${esc(q.q)}</h1><div class="opts">${q.o.map((o,k)=>`<button data-a="${k}" aria-pressed="${S.g[S.k]===k}">${esc(o)}</button>`).join('')}</div>
+<button class="link" data-do="back">Назад</button>`},
+result:()=>`<p>${esc(S.me)}, совпадение</p><div class="big">${pct()}%</div><h1 class="q" tabindex="-1">${verdict(pct())}</h1><p>Верно ${hits()} из ${S.ids.length}.</p>
+${S.gs==='win'?`<div class="sheet"><h2>Подарок твой!</h2><p>Мы бесплатно сгенерируем для тебя изображение или видео. Опиши, что хочешь получить.</p><button class="sun" data-do="win">Заполнить задание</button></div>`:S.gs==='lose'?`<p>Подарок не в этот раз: у тебя ${err(S.ids.length-hits())}, а допускается ${DATA.g.max}.</p>`:S.gs==='again'?'<p>Подарок даём только за первую попытку на этом телефоне.</p>':''}
+<button class="go" data-do="copy">Скопировать результат</button><p>Отправь его мне сообщением. Твои ответы лежат там в виде короткого кода, я открою их у себя.</p><button data-do="hello">Пройти другому человеку</button>`,
+win:()=>{const z=W.z,ch=(f,a)=>`<div class="chips">${a.map(x=>`<button data-z="${f}" data-val="${x}" aria-pressed="${z[f]===x}">${x}</button>`).join('')}</div>`;
+return`<h1 class="q" tabindex="-1">Задание на подарок</h1><p>Мы сгенерируем изображение или видео по твоему описанию. Чем подробнее, тем точнее получится.</p>
+<h2>Что сделать</h2>${ch('kind',['Изображение','Видео'])}
+<label for="ztopic">Тема<input id="ztopic" data-f="topic" maxlength="100" placeholder="Например: кот-космонавт" value="${esc(z.topic)}"></label>
+<label for="zwhat">Что должно быть в кадре<textarea id="zwhat" data-f="what" rows="5" maxlength="1500">${esc(z.what)}</textarea></label>
+<label for="zstyle">Стиль и настроение<input id="zstyle" data-f="style" maxlength="150" placeholder="Например: мультфильм, весёлый" value="${esc(z.style)}"></label>
+<h2>Формат</h2>${ch('form',['Вертикальный','Горизонтальный','Квадратный'])}
+<label for="zmore">Пожелания, если есть<textarea id="zmore" data-f="more" rows="3" maxlength="800">${esc(z.more)}</textarea></label>
+<h2>Свои фото или видео</h2>${ch('file',['Приложу','Без них'])}<p>Присылай только своё или с согласия тех, кто снят. Неподходящую тему можем попросить заменить.</p>${error()}
+<button class="go" data-do="claim">Готово</button><button class="link" data-do="hello">На главную</button>`},
+claim:()=>{const t=DATA.g.to.trim(),u=/^https:\/\/\S+$/.test(t)?t:/^@\w{4,}$/.test(t)?'https://t.me/'+t.slice(1):'';
+return`<h1 class="q" tabindex="-1">Осталось отправить</h1><p>Скопируй задание и отправь его нам${W.z.file==='Приложу'?' вместе со своими фото или видео':''}:</p><h2>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:inherit">${esc(t)}</a>`:esc(t)}</h2>
+<div class="sheet"><textarea id="msg" rows="11" readonly aria-label="Готовое задание">${esc(claim())}</textarea><button class="go" data-do="copyClaim">Скопировать задание</button></div><button data-do="win">Изменить задание</button><button class="link" data-do="hello">На главную</button>`},
+check:()=>`<h1 class="q" tabindex="-1">Ответы игрока</h1><p>Вставь сюда сообщение, которое прислал игрок.</p><textarea id="ck" rows="5" aria-label="Сообщение игрока">${esc(S.ck||'')}</textarea>${error()}<button class="go" data-do="decode">Расшифровать</button><button class="link" data-do="admin">Назад</button>`,
+report:()=>{const R=S.R;if(!R.ids)return`<h1 class="q" tabindex="-1">Прежняя версия вопросов</h1><p>Код настоящий, но после него вопросы добавляли или удаляли, поэтому сами ответы показать нельзя. Тогда было верно ${R.h} из ${R.n}, это ${Math.round(R.h/R.n*100)}%.</p><button class="go" data-do="again">Проверить другого</button><button class="link" data-do="admin">Назад к вопросам</button>`;
+const ok=k=>R.g[k]===DATA.q[R.ids[k]].a,all=R.ids.map((_,k)=>k),h=all.filter(ok).length,list=a=>a.map(k=>{const q=DATA.q[R.ids[k]];return`<div class="item"><b>${esc(q.q)}</b><span>Ответ игрока: ${esc(q.o[R.g[k]]??'нет')}</span>${ok(k)?'':`<span>Твой ответ: ${esc(q.o[q.a]??'не отмечен')}</span>`}</div>`}).join('');
+const e=R.n-h;return`<p>${esc(R.name)}, совпадение</p><div class="big">${Math.round(h/R.n*100)}%</div><h1 class="q" tabindex="-1">Верно ${h} из ${R.n}</h1>
+${DATA.g.on?`<p class="err">${R.gs==='again'?'Это не первая попытка на телефоне игрока, подарок не положен.':e<=DATA.g.max?'Подарок положен: '+err(e)+'.':'Подарок не положен: '+err(e)+', допускается '+DATA.g.max+'.'}</p>`:''}
+<div class="sheet"><h2>Где ошибка</h2>${list(all.filter(k=>!ok(k)))||'<p>Ошибок нет.</p>'}</div><div class="sheet"><h2>Где угадано</h2>${list(all.filter(ok))||'<p>Совпадений нет.</p>'}</div>
+<button class="go" data-do="again">Проверить другого</button><button class="link" data-do="admin">Назад к вопросам</button>`},
+login:()=>D.pw?`<h1 class="q" tabindex="-1">Вход для автора</h1>${pwBox('pw','Пароль','current-password')}${error()}<button class="go" data-do="check">Войти</button><button class="link" data-do="hello">Назад</button>`
+:`<h1 class="q" tabindex="-1">Придумай пароль</h1><p>Не короче 4 символов. Не бери пароль от почты или банка.</p>${pwBox('pw','Новый пароль','new-password')}${pwBox('pw2','Ещё раз','new-password')}${error()}<button class="go" data-do="setpw">Задать пароль и войти</button><button class="link" data-do="hello">Назад</button>`,
+admin:()=>{const n=D.q.filter(q=>q.a!==null).length,ts=[...new Set(D.q.map(q=>q.t))];
+return`<h1 class="q" tabindex="-1">Вопросы и ответы</h1>${S.note?`<p class="err" role="status">${esc(S.note)}</p>`:''}
+${location.protocol.startsWith('http')?'':'<p class="err">Сейчас открыт файл, а не сайт. Друзьям отправляй ссылку на сайт: файл у них не запустится.</p>'}<button class="sun" data-do="again">Проверить ответы игрока</button>
+<p>Нажми на свой ответ, он станет жёлтым. Вопросы без ответа в тест не попадут. Отмечено ${n} из ${D.q.length}.</p>
+<div class="sheet"><h2>Вопросов за раз</h2><div class="chips">${[[10,'10'],[20,'20'],[0,'Все']].map(([c,l])=>`<button data-cnt="${c}" aria-pressed="${D.n===c}">${l}</button>`).join('')}</div><p>При 10 и 20 вопросы выбираются случайно.</p></div>
+<div class="sheet"><h2>Подарок</h2><div class="chips">${[[1,'Включён'],[0,'Выключен']].map(([v,l])=>`<button data-gon="${v}" aria-pressed="${D.g.on===!!v}">${l}</button>`).join('')}</div>
+<p>Сколько ошибок допускается</p><div class="chips">${[0,1,2,3,4,5].map(v=>`<button data-gmax="${v}" aria-pressed="${D.g.max===v}">${v}</button>`).join('')}</div>
+<label for="gto">Куда присылать задание<input id="gto" maxlength="120" placeholder="@имя в Telegram или почта" value="${esc(D.g.to)}"></label><p>Пока поле пустое, подарок никому не обещаем.</p>
+<button data-do="retry">Разрешить новую попытку на этом телефоне</button></div>
+<button data-do="add">Добавить вопрос</button>
+${ts.map(t=>`<div class="sheet"><h2>${esc(t)}</h2>${D.q.map((q,i)=>[q,i]).filter(([q])=>q.t===t).map(([q,i])=>`<div class="item"><b>${esc(q.q)}</b><div class="chips">${q.o.map((o,k)=>`<button data-m="${i}" data-k="${k}" aria-pressed="${q.a===k}">${esc(o)}</button>`).join('')}</div><button class="link" data-e="${i}">Изменить вопрос</button></div>`).join('')}</div>`).join('')}
+<div class="sheet"><h2>Перенести настройки</h2><p>Если ответы уже отмечены в прежнем файле, выбери его: вопросы, ответы, контакт и пароль перейдут сюда.</p><label for="old">Прежний файл<input id="old" type="file" accept=".html,text/html"></label></div>
+<button class="link" data-do="reset">Сменить пароль</button>${dirty?`<button class="link" data-do="drop">${S.sure==='drop'?'Точно отменить? Нажми ещё раз':'Отменить несохранённые правки'}</button>`:''}
+<div class="dock">${error()}<button class="go" data-do="save" ${dirty?'':'disabled'}>${label()}</button><button data-do="logout">Выйти</button></div>`},
+edit:()=>{const q=D.q[S.e];return`<h1 class="q" tabindex="-1">Вопрос</h1>
+<label for="eq">Текст вопроса<textarea id="eq" rows="3" maxlength="200">${esc(q.q)}</textarea></label>
+<label for="et">Тема<input id="et" maxlength="40" value="${esc(q.t)}"></label>
+<h2>Варианты</h2><p>Галочкой отметь свой ответ.</p>
+${q.o.map((o,k)=>`<div class="opt"><button data-m="${S.e}" data-k="${k}" aria-pressed="${q.a===k}" aria-label="Мой ответ: вариант ${k+1}">${q.a===k?'✓':''}</button><input id="o${k}" data-o="${k}" maxlength="80" aria-label="Вариант ${k+1}" value="${esc(o)}"><button data-x="${k}" aria-label="Удалить вариант ${k+1}" ${q.o.length>2?'':'disabled'}>✕</button></div>`).join('')}
+${q.o.length<6?'<button data-do="addo">Добавить вариант</button>':''}${error()}
+<button class="go" data-do="ok">Готово</button><button class="link" data-do="del">${S.sure==='del'?'Точно удалить? Нажми ещё раз':'Удалить вопрос'}</button>`}};
+const draw=top=>{app.innerHTML=V[S.v]();if(top){scrollTo(0,0);app.querySelector('h1')?.focus({preventScroll:true})}};
+const go=(v,x)=>{Object.assign(S,{err:'',note:'',sure:''},x,{v});draw(true)};
+const eye=i=>{const on=i.type==='password',b=app.querySelector(`[data-eye="${i.id}"]`);i.type=on?'text':'password';b.innerHTML=EYE(on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Скрыть пароль':'Показать пароль')};
+const fail=(m,id)=>{S.err=m;const keep=[...app.querySelectorAll('[data-pw]')].map(e=>[e.value,e.type]);draw();app.querySelectorAll('[data-pw]').forEach((e,i)=>{if(keep[i]){e.value=keep[i][0];if(keep[i][1]==='text')eye(e)}});if(id)$(id)?.focus()};
+// Черновик правок живёт в браузере автора, пока новый файл не загружен на сайт
+const touch=()=>{dirty=JSON.stringify(D)!==JSON.stringify(DATA);L.set('znay-draft',dirty?JSON.stringify(D):'')};
+// Запасной расчёт пароля: встроенный в браузер работает только на https, а файл могут открыть и просто с телефона
+const K=[],H0=[];for(let n=2;K.length<64;n++){let p=true;for(let d=2;d*d<=n;d++)if(n%d===0)p=false;if(p){if(H0.length<8)H0.push((n**.5%1*4294967296)|0);K.push((Math.cbrt(n)%1*4294967296)|0)}}
+const WW=new Int32Array(64),comp=(h,m)=>{const w=WW;for(let i=0;i<16;i++)w[i]=m[i];
+ for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];w[i]=(w[i-16]+w[i-7]+((x>>>7|x<<25)^(x>>>18|x<<14)^x>>>3)+((y>>>17|y<<15)^(y>>>19|y<<13)^y>>>10))|0}
+ let[a,b,c,d,e,f,g,q]=h;for(let i=0;i<64;i++){const t=(q+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+(e&f^~e&g)+K[i]+w[i])|0,u=(((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+(a&b^a&c^b&c))|0;q=g;g=f;f=e;e=(d+t)|0;d=c;c=b;b=a;a=(t+u)|0}
+ return[h[0]+a|0,h[1]+b|0,h[2]+c|0,h[3]+d|0,h[4]+e|0,h[5]+f|0,h[6]+g|0,h[7]+q|0]};
+const words=b=>{const w=[];for(let i=0;i<b.length;i+=4)w.push(b[i]<<24|b[i+1]<<16|b[i+2]<<8|b[i+3]);return w};
+const sha=(h,bytes,before)=>{const n=before+bytes.length,b=[...bytes,128];while(b.length%64!==56)b.push(0);b.push(0,0,0,0);const w=words(b);w.push(n*8);for(let i=0;i<w.length;i+=16)h=comp(h,w.slice(i,i+16));return h};
+const slow=(p,salt)=>{let k=[...new TextEncoder().encode(p)];const out=h=>h.flatMap(x=>[x>>>24,x>>>16&255,x>>>8&255,x&255]);if(k.length>64)k=out(sha(H0,k,0));while(k.length<64)k.push(0);
+ const I=comp(H0,words(k.map(x=>x^54))),O=comp(H0,words(k.map(x=>x^92))),pad=h=>[...h,-2147483648,0,0,0,0,0,0,768];
+ let u=comp(O,pad(sha(I,[...salt,0,0,0,1],64))),t=[...u];for(let i=1;i<200000;i++){u=comp(O,pad(comp(I,pad(u))));for(let j=0;j<8;j++)t[j]^=u[j]}
+ return out(t).map(x=>x.toString(16).padStart(2,'0')).join('')};
+const hash=async(p,salt)=>{if(!globalThis.crypto?.subtle){await new Promise(r=>setTimeout(r,50));return slow(p,salt)}
+ const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);
+ const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:200000,salt:Uint8Array.from(salt)},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const loadDraft=()=>{try{const d=JSON.parse(L.get('znay-draft')||'null');if(d&&Array.isArray(d.q)&&d.q.every(q=>Array.isArray(q.o)))D=norm(d)}catch{}
+ // Ответы из прежней версии теста, если они остались в этом браузере
+ try{if(D.q.every(q=>q.a===null)){const m=JSON.parse(L.get('znay-tests')||'[]')[0];if(m){m.ids.forEach((i,k)=>{if(D.q[i])D.q[i].a=m.ans[k]});S.note='Перенёс твои ответы из прошлой версии теста. Проверь их.'}}}catch{}
+ touch()};
+const enterAdmin=()=>{const n=S.note;T.set('znay-admin','1');go('admin',{note:n})};
+const copy=async(txt,b)=>{const old=b.textContent;try{await navigator.clipboard.writeText(txt);b.textContent='Скопировано'}
+ catch{let a=$('msg');if(!a){a=document.createElement('textarea');a.id='msg';a.rows=4;a.readOnly=true;a.value=txt;b.before(a)}a.focus();a.select();b.textContent='Выдели текст и скопируй'}setTimeout(()=>b.textContent=old,2500)};
+const wait=b=>{b.disabled=true;b.textContent='Проверяю…'};
+const DO={hello:()=>go('hello',{g:[],k:0,me:''}),win:()=>go('win'),admin:()=>go('admin'),again:()=>go('check',{ck:''}),
+decode(){const R=decode(S.ck);if(!R)return fail('Код не подошёл. Скопируй сообщение игрока целиком.','ck');go('report',{R})},
+claim(){const z=W.z;if(!z.topic.trim())return fail('Напиши тему.','ztopic');if(!z.what.trim())return fail('Опиши, что должно быть в кадре.','zwhat');go('claim')},
+copyClaim:b=>copy(claim(),b),
+retry(){W=null;keepWin();L.set('znay-try','');S.note='Готово: на этом телефоне снова можно выиграть подарок.';draw(true)},login:()=>{loadDraft();go('login',{note:S.note})},
+enter(){S.me=S.me.trim();if(!S.me)return fail('Напиши своё имя, и начнём.','me');
+ let ids=live();if(!ids.length)return go('wait');if(DATA.n&&DATA.n<ids.length)ids=shuffle(ids).slice(0,DATA.n).sort((a,b)=>a-b);go('quiz',{ids,g:[],k:0})},
+back(){if(S.k){S.k--;draw(true)}else go('hello')},
+copy:b=>copy(`${S.me}: ${pct()}% в тесте «Как хорошо ты меня знаешь»\n${S.code}`,b),
+async check(b){const p=$('pw').value;wait(b);if(await hash(p,D.pw.s)===D.pw.h)enterAdmin();else fail('Пароль не подошёл.','pw')},
+async setpw(btn){const p=$('pw').value;if(p.length<4)return fail('Пароль слишком короткий.','pw');if(p!==$('pw2').value)return fail('Пароли не совпали.','pw2');
+ wait(btn);const s=[...crypto.getRandomValues(new Uint8Array(16))];D.pw={s,h:await hash(p,s)};touch();S.note=S.note||'Пароль задан. Он заработает на сайте, когда загрузишь обновлённый файл.';enterAdmin()},
+reset(){D.pw=null;go('login')},
+logout(){T.set('znay-admin','');go('hello')},
+add(){const t=D.q.at(-1)?.t||'Общее';D.q.push({t,q:'',o:['',''],a:null,id:D.nx++,v:0});touch();go('edit',{e:D.q.length-1})},
+addo(){D.q[S.e].o.push('');touch();draw();$('o'+(D.q[S.e].o.length-1)).focus()},
+ok(){const q=D.q[S.e];q.q=q.q.trim();q.t=q.t.trim()||'Общее';if(!q.q)return fail('Напиши текст вопроса.','eq');
+ const i=q.o.findIndex(o=>!o.trim());if(i>=0)return fail('Заполни вариант или удали его.','o'+i);q.o=q.o.map(o=>o.trim());touch();const e=S.e;go('admin');app.querySelector(`[data-e="${e}"]`)?.scrollIntoView({block:'center'})},
+del(){if(S.sure!=='del'){S.sure='del';return draw()}D.q.splice(S.e,1);touch();go('admin')},
+drop(){if(S.sure!=='drop'){S.sure='drop';return draw()}const pw=D.pw;D=clone(DATA);if(!D.pw)D.pw=pw;touch();go('admin')},
+save(){const bad=D.q.findIndex(q=>!q.q.trim()||q.o.length<2||q.o.some(o=>!o.trim()));if(bad>=0)return go('edit',{e:bad,err:'Этот вопрос заполнен не до конца.'});
+ const u=URL.createObjectURL(new Blob([doc($('css').textContent,D,$('code').textContent)],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='index.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ S.note='Файл скачан. Загрузи его на GitHub вместо старого. Друзьям отправляй ссылку на сайт, а не файл.';draw(true)}};
+const finish=()=>{let gs='off';if(gift()){const h=hits(),n=S.ids.length;gs=L.get('znay-try')?'again':n-h<=DATA.g.max?'win':'lose';L.set('znay-try','1');S.gs=gs;if(gs==='win'){W={code:S.code=encode(),no:[...crypto.getRandomValues(new Uint8Array(6))].map(x=>'ABCDEFGHKLMNPRSTUVWXYZ2345679'[x%29]).join(''),me:S.me,h,n,z:{kind:'Изображение',topic:'',what:'',style:'',form:'Вертикальный',more:'',file:'Без них'}};keepWin()}}if(gs!=='win'){S.gs=gs;S.code=encode()}go('result',{gs})};
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.eye)return eye($(d.eye));
+ if(d.do)return Promise.resolve().then(()=>DO[d.do](b)).catch(e=>fail('Не получилось: '+(e?.message||e)));
+ if(d.a){S.g[S.k]=+d.a;if(S.k<S.ids.length-1){S.k++;draw(true)}else finish();return}
+ let f;if(d.m){const q=D.q[+d.m];q.a=q.a===+d.k?null:+d.k;f=`[data-m="${d.m}"][data-k="${d.k}"]`}
+ else if(d.cnt){D.n=+d.cnt;f=`[data-cnt="${d.cnt}"]`}
+ else if(d.gon){D.g.on=d.gon==='1';f=`[data-gon="${d.gon}"]`}
+ else if(d.gmax){D.g.max=+d.gmax;f=`[data-gmax="${d.gmax}"]`}
+ else if(d.z){W.z[d.z]=d.val;keepWin();S.err='';draw();app.querySelector(`[data-val="${d.val}"]`).focus({preventScroll:true});return}
+ else if(d.e)return go('edit',{e:+d.e});
+ else if(d.x){const q=D.q[S.e],x=+d.x;q.o.splice(x,1);q.v++;q.a=q.a===x?null:q.a>x?q.a-1:q.a}
+ S.note='';S.err='';touch();draw();if(f)app.querySelector(f)?.focus({preventScroll:true})});
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='me')S.me=t.value;else if(t.id==='ck')S.ck=t.value;else if(t.dataset.f){W.z[t.dataset.f]=t.value;keepWin()}else if(t.id==='gto'){D.g.to=t.value;touch();const b=app.querySelector('[data-do=save]');if(b){b.disabled=!dirty;b.textContent=label()}}else if(t.id==='eq'){D.q[S.e].q=t.value;touch()}else if(t.id==='et'){D.q[S.e].t=t.value;touch()}else if(t.dataset.o){D.q[S.e].o[+t.dataset.o]=t.value;touch()}});
+app.addEventListener('change',async e=>{if(e.target.id!=='old'||!e.target.files[0])return;
+ try{const x=new DOMParser().parseFromString(await e.target.files[0].text(),'text/html').getElementById('data'),d=JSON.parse(x.textContent);
+  if(!d.q.length||!d.q.every(q=>typeof q.q==='string'&&Array.isArray(q.o)&&q.o.length>1))throw 0;const pw=D.pw;D=norm(d);if(!D.pw)D.pw=pw;touch();
+  go('admin',{note:`Перенёс настройки: вопросов ${D.q.length}, с твоими ответами ${D.q.filter(q=>q.a!==null).length}. Теперь скачай обновлённый файл.`})}
+ catch{fail('Это не файл теста. Выбери index.html, который скачивал раньше.')}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();app.querySelector('.go')?.click()}});
+const boot=()=>{if(T.get('znay-admin')&&DATA.pw){loadDraft();S.v='admin'}draw()};
+boot();
+}</script></body></html>
