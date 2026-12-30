@@ -99,7 +99,7 @@ const TRIES=3,nick=n=>n.trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,
 let P={};try{P=JSON.parse(L.get('znay-plays')||'{}')||{}}catch{}
 const played=n=>P['='+nick(n)]?.n||0;
 let D=clone(DATA),dirty=false;
-let S={code:'',v:'hello',me:'',gs:'off',ids:[],g:[],k:0,e:0,err:'',note:'',sure:''};
+let S={code:'',v:'hello',me:'',fn:'',ln:'',gs:'off',ids:[],g:[],k:0,e:0,err:'',note:'',sure:''};
 const live=()=>DATA.q.map((q,i)=>i).filter(i=>DATA.q[i].a!==null);
 const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const hits=()=>S.g.filter((v,k)=>v===DATA.q[S.ids[k]].a).length,pct=()=>Math.round(hits()/S.ids.length*100);
@@ -140,19 +140,20 @@ const EYE=on=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="width:26px;mar
 const pwBox=(id,l,ac)=>`<div class="pw"><label for="${id}">${l}</label><div><input id="${id}" data-pw type="password" autocomplete="${ac}" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" data-eye="${id}" aria-label="Показать пароль" aria-pressed="false">${EYE(false)}</button></div></div>`;
 const V={
 hello:()=>`<h1 tabindex="-1">Как хорошо ты меня знаешь?</h1>${ART}
-<label class="lead" for="me">Введи своё имя<input class="name" id="me" maxlength="24" autocomplete="off" enterkeyhint="go" value="${esc(S.me)}"></label>${error()}
+<label class="lead" for="me">Введи своё имя<input class="name" id="me" maxlength="20" autocomplete="off" enterkeyhint="next" value="${esc(S.fn)}"></label>
+<label class="lead" for="ln">И фамилию<input class="name" id="ln" maxlength="26" autocomplete="off" enterkeyhint="go" value="${esc(S.ln)}"></label>${error()}
 <button class="go" data-do="enter">Дальше</button>${gift()?`<div class="sheet"><h2>За победу приз</h2><p>Угадай мои ответы и получи бесплатное фото или видео, созданное по твоему заданию.</p></div>`:''}${W&&gift()?'<button class="sun" data-do="win">Открыть задание на приз</button>':''}<button class="quiet" data-do="login">для автора</button>`,
-wait:()=>`<h1 tabindex="-1">Тест ещё готовится</h1><p>${esc(S.me)}, загляни чуть позже: автор пока отмечает свои ответы.</p><button class="back" data-do="hello">← Назад</button>`,
-intro:()=>`${PRIZE}<h1 class="q" tabindex="-1">${esc(S.me)}, тебя ждёт приз!</h1><p>Угадай мои ответы, и мы бесплатно сгенерируем для тебя <b>фото или видео по твоему техническому заданию</b>. Тему выбираешь ты.</p>
+wait:()=>`<h1 tabindex="-1">Тест ещё готовится</h1><p>${esc(S.fn)}, загляни чуть позже: автор пока отмечает свои ответы.</p><button class="back" data-do="hello">← Назад</button>`,
+intro:()=>`${PRIZE}<h1 class="q" tabindex="-1">${esc(S.fn)}, тебя ждёт приз!</h1><p>Угадай мои ответы, и мы бесплатно сгенерируем для тебя <b>фото или видео по твоему техническому заданию</b>. Тему выбираешь ты.</p>
 <div class="sheet"><h2>Условия</h2><p><b>Попытка ${played(S.me)+1} из ${TRIES}.</b></p><p><b>Победа:</b> ${upTo(DATA.g.max)} из ${S.ids.length}.</p><p><b>Проигрыш:</b> ${DATA.g.max?`больше ${DATA.g.max} ${DATA.g.max===1?'ошибки':'ошибок'}`:'хотя бы одна ошибка'}.</p><p>${L.get('znay-try')?'На этом телефоне приз уже разыграли, поэтому сейчас играем просто ради интереса.':'Приз даём за первую попытку на этом телефоне. Количество призов ограничено.'}</p></div>
 <button class="go" data-do="begin">Начать</button><button class="back" data-do="hello">← Назад</button>`,
-limit:()=>{const x=P['='+nick(S.me)];return`<h1 tabindex="-1">Попытки закончились</h1><p>${esc(S.me)}, под этим именем тест уже пройден ${TRIES} раза. Последний результат:</p><div class="big">${x.p}%</div><button class="go" data-do="copyLast">Скопировать результат</button>${W&&gift()&&nick(W.me)===nick(S.me)?'<button class="sun" data-do="win">Открыть задание на приз</button>':''}<button data-do="hello">Пройти другому человеку</button>`},
+limit:()=>{const x=P['='+nick(S.me)];return`<h1 tabindex="-1">Попытки закончились</h1><p>${esc(S.me)}, под этим именем и фамилией тест уже пройден ${TRIES} раза. Последний результат:</p><div class="big">${x.p}%</div><button class="go" data-do="copyLast">Скопировать результат</button>${W&&gift()&&nick(W.me)===nick(S.me)?'<button class="sun" data-do="win">Открыть задание на приз</button>':''}<button data-do="hello">Пройти другому человеку</button>`},
 quiz:()=>{const q=DATA.q[S.ids[S.k]],n=S.ids.length;return`<div class="row"><span>${esc(q.t)}</span><span>${S.k+1} из ${n}</span></div><div class="bar"><i style="width:${(S.k+1)/n*100}%"></i></div>
 <h1 class="q" tabindex="-1">${esc(q.q)}</h1><div class="opts">${q.o.map((o,k)=>`<button data-a="${k}" aria-pressed="${S.g[S.k]===k}">${esc(o)}</button>`).join('')}</div>
 <button class="back" data-do="back">← Назад</button>`},
-result:()=>{const e=S.ids.length-hits(),ok=e<=DATA.g.max;return`${ok?WIN:LOSE}<h1 tabindex="-1">${ok?'Поздравляю!':S.gs==='lose'?'Проигрыш':'Не получилось'}</h1><div class="big">${pct()}%</div><p><b>${esc(S.me)}, ${!ok&&pct()>=90?'не хватило совсем чуть-чуть':verdict(pct()).replace(/^./,c=>c.toLowerCase())}.</b> Верно ${hits()} из ${S.ids.length}, ${e?err(e):'ошибок нет'}.</p>
+result:()=>{const e=S.ids.length-hits(),ok=e<=DATA.g.max;return`${ok?WIN:LOSE}<h1 tabindex="-1">${ok?'Поздравляю!':S.gs==='lose'?'Проигрыш':'Не получилось'}</h1><div class="big">${pct()}%</div><p><b>${esc(S.fn)}, ${!ok&&pct()>=90?'не хватило совсем чуть-чуть':verdict(pct()).replace(/^./,c=>c.toLowerCase())}.</b> Верно ${hits()} из ${S.ids.length}, ${e?err(e):'ошибок нет'}.</p>
 ${S.gs==='win'?`<div class="sheet"><h2>Приз твой!</h2><p>Придумай что угодно: себя на Марсе, кота-супергероя, семейный портрет в стиле мультфильма. Опиши это в техническом задании, а мы бесплатно создадим рисунок или видео.</p><h2>Как получить приз</h2><p><b>1.</b> Напиши своё ТЗ.</p><p><b>2.</b> Сохрани его: скопируй или сделай снимок экрана.</p><p><b>3.</b> Отправь ТЗ обратно автору теста. Без этого приз не получить.</p><button class="sun" data-do="win">Написать своё ТЗ</button></div>`:S.gs==='lose'?`<p>Для приза нужно ${upTo(DATA.g.max)}. В этот раз не повезло.</p>`:S.gs==='again'?'<p>Приз даём только за первую попытку на этом телефоне.</p>':''}
-${canText?`<button class="${S.gs==='win'?'':'go'}" data-do="sendRes">Отправить результат автору</button>`:''}<button class="${canText?'':'go'}" data-do="copy">Скопировать результат</button><p>${S.gs==='win'?'Задание на приз уже включает результат, отдельно его отправлять не нужно.':'Отправь результат автору теста сообщением. Твои ответы лежат там в виде короткого кода, автор откроет их у себя.'}</p>${played(S.me)<TRIES?`<button data-do="more">Попробовать ещё раз, осталось ${TRIES-played(S.me)}</button>`:'<p>Это была последняя попытка под этим именем.</p>'}<button data-do="hello">Пройти другому человеку</button>`},
+${canText?`<button class="${S.gs==='win'?'':'go'}" data-do="sendRes">Отправить результат автору</button>`:''}<button class="${canText?'':'go'}" data-do="copy">Скопировать результат</button><p>${S.gs==='win'?'Задание на приз уже включает результат, отдельно его отправлять не нужно.':'Отправь результат автору теста сообщением. Твои ответы лежат там в виде короткого кода, автор откроет их у себя.'}</p>${played(S.me)<TRIES?`<button data-do="more">Попробовать ещё раз, осталось ${TRIES-played(S.me)}</button>`:'<p>Это была последняя попытка под этим именем и фамилией.</p>'}<button data-do="hello">Пройти другому человеку</button>`},
 win:()=>{const z=W.z,ch=(f,a)=>`<div class="chips">${a.map(x=>`<button data-z="${f}" data-val="${x}" aria-pressed="${z[f]===x}">${x}</button>`).join('')}</div>`;
 return`<h1 class="q" tabindex="-1">Задание на подарок</h1><p>Мы сгенерируем изображение или видео по твоему описанию. Чем подробнее, тем точнее получится.</p>
 <h2>Что сделать</h2>${ch('kind',['Изображение','Видео'])}
@@ -226,12 +227,12 @@ const copy=async(txt,b)=>{const old=b.textContent;try{await navigator.clipboard.
  catch{let a=$('msg');if(!a){a=document.createElement('textarea');a.id='msg';a.rows=4;a.readOnly=true;a.value=txt;b.before(a)}a.focus();a.select();b.textContent='Выдели текст и скопируй'}setTimeout(()=>b.textContent=old,2500)};
 const wait=b=>{b.disabled=true;b.textContent='Проверяю…'};
 const bad=()=>{const e=D.q.findIndex(q=>!q.q.trim()||q.o.length<2||q.o.some(o=>!o.trim()));if(e<0)return false;go('edit',{e,err:'Этот вопрос заполнен не до конца.'});return true};
-const DO={hello:()=>go('hello',{g:[],k:0,me:''}),win:()=>go('win'),admin:()=>go('admin'),again:()=>go('check',{ck:''}),
+const DO={hello:()=>go('hello',{g:[],k:0,me:'',fn:'',ln:''}),win:()=>go('win'),admin:()=>go('admin'),again:()=>go('check',{ck:''}),
 decode(){const R=decode(S.ck);if(!R)return fail('Код не подошёл. Скопируй сообщение игрока целиком.','ck');go('report',{R})},
 claim(){const z=W.z;if(!z.topic.trim())return fail('Напиши тему.','ztopic');if(!z.what.trim())return fail('Опиши, что должно быть в кадре.','zwhat');go('claim')},
 copyClaim:b=>copy(claim(),b),sendClaim:b=>sendText(claim(),b),sendRes:b=>sendText(P['='+nick(S.me)].m,b),
 retry(){W=null;keepWin();P={};L.set('znay-plays','');L.set('znay-try','');S.note='Готово: на этом телефоне все попытки обнулены, приз снова можно выиграть.';draw(true)},login:()=>{loadDraft();go('login',{note:S.note})},
-enter(){S.me=S.me.trim();if(!S.me)return fail('Напиши своё имя, и начнём.','me');if(played(S.me)>=TRIES)return go('limit');
+enter(){S.fn=S.fn.trim();S.ln=S.ln.trim();if(!S.fn)return fail('Напиши своё имя.','me');if(!S.ln)return fail('Напиши и фамилию: одинаковых имён много.','ln');S.me=S.fn+' '+S.ln;if(played(S.me)>=TRIES)return go('limit');
  let ids=live();if(!ids.length)return go('wait');if(DATA.n&&DATA.n<ids.length)ids=shuffle(ids).slice(0,DATA.n).sort((a,b)=>a-b);go(gift()?'intro':'quiz',{ids,g:[],k:0})},begin:()=>go('quiz',{g:[],k:0}),
 back(){if(S.k){S.k--;draw(true)}else go(gift()?'intro':'hello')},
 more:()=>DO.enter(),copy:b=>copy(P['='+nick(S.me)].m,b),copyLast:b=>copy(P['='+nick(S.me)].m,b),
@@ -263,13 +264,13 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  else if(d.e)return go('edit',{e:+d.e});
  else if(d.x){const q=D.q[S.e],x=+d.x;q.o.splice(x,1);q.v++;q.a=q.a===x?null:q.a>x?q.a-1:q.a}
  S.note='';S.err='';touch();draw();if(f)app.querySelector(f)?.focus({preventScroll:true})});
-app.addEventListener('input',e=>{const t=e.target;if(t.id==='me')S.me=t.value;else if(t.id==='ck')S.ck=t.value;else if(t.dataset.f){W.z[t.dataset.f]=t.value;keepWin()}else if(t.id==='gto'){D.g.to=t.value;touch();const b=app.querySelector('.dock');if(b)b.innerHTML=dock()}else if(t.id==='eq'){D.q[S.e].q=t.value;touch()}else if(t.id==='et'){D.q[S.e].t=t.value;touch()}else if(t.dataset.o){D.q[S.e].o[+t.dataset.o]=t.value;touch()}});
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='me')S.fn=t.value;else if(t.id==='ln')S.ln=t.value;else if(t.id==='ck')S.ck=t.value;else if(t.dataset.f){W.z[t.dataset.f]=t.value;keepWin()}else if(t.id==='gto'){D.g.to=t.value;touch();const b=app.querySelector('.dock');if(b)b.innerHTML=dock()}else if(t.id==='eq'){D.q[S.e].q=t.value;touch()}else if(t.id==='et'){D.q[S.e].t=t.value;touch()}else if(t.dataset.o){D.q[S.e].o[+t.dataset.o]=t.value;touch()}});
 app.addEventListener('change',async e=>{if(e.target.id!=='old'||!e.target.files[0])return;
  try{const x=new DOMParser().parseFromString(await e.target.files[0].text(),'text/html').getElementById('data'),d=JSON.parse(x.textContent);
   if(!d.q.length||!d.q.every(q=>typeof q.q==='string'&&Array.isArray(q.o)&&q.o.length>1))throw 0;const pw=D.pw;D=norm(d);if(!D.pw)D.pw=pw;touch();
   go('admin',{note:`Перенёс настройки: вопросов ${D.q.length}, с твоими ответами ${D.q.filter(q=>q.a!==null).length}. Теперь отправь или скачай обновлённый файл.`})}
  catch{fail('Это не файл теста. Выбери index.html, который скачивал раньше.')}});
-app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();app.querySelector('.go')?.click()}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(e.target.id==='me')return $('ln').focus();app.querySelector('.go')?.click()}});
 const boot=()=>{if(T.get('znay-admin')&&DATA.pw){loadDraft();S.v='admin'}draw()};
 boot();
 }</script></body></html>
