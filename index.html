@@ -16,6 +16,7 @@ h1{font-size:clamp(30px,8vw,50px)}h1.q{font-size:clamp(25px,6.6vw,40px)}h2{font-
 p{margin:0}svg{width:100%;height:auto;display:block}
 main{max-width:680px;margin:auto;padding:24px 18px 40px;display:grid;gap:20px}
 button,input,textarea{font:inherit;color:inherit}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}button,a,input,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active{filter:brightness(.93)}
 button{min-height:52px;border:2px solid var(--ink);border-radius:16px;background:var(--paper);padding:12px 18px;cursor:pointer;font-weight:600}
 button.go{background:var(--ink);color:#fff}button.sun,[aria-pressed=true]{background:var(--sun)}
 button.link{background:none;border:0;text-decoration:underline;text-underline-offset:4px;min-height:52px;padding:12px 0;justify-self:start;font-size:18px}
@@ -35,18 +36,18 @@ label{display:grid;gap:8px;font-weight:600}label.lead{font:600 clamp(22px,6vw,32
 .row{display:flex;justify-content:space-between;gap:12px;align-items:center}
 .sheet{background:var(--paper);border-radius:22px;padding:18px;display:grid;gap:14px}
 .big{font:600 clamp(76px,25vw,150px)/1 Unbounded,sans-serif}
-.item{border-top:2px solid #16294a26;padding-top:14px;display:grid;gap:10px}
+.item{content-visibility:auto;contain-intrinsic-size:auto 190px;border-top:2px solid #16294a26;padding-top:14px;display:grid;gap:10px}
 .opt{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px}.opt button{padding:0}
 .err{background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px}
 .dock{position:sticky;bottom:0;background:var(--red);padding-block:12px;display:grid;gap:8px}
 .dance{overflow:visible}.dance g{transform-box:view-box}
-.body{transform-origin:160px 300px;animation:sway .5s ease-in-out infinite alternate}.head{transform-origin:160px 224px;animation:nod .5s ease-in-out infinite alternate}
-.armL{transform-origin:112px 218px;animation:wavel .25s ease-in-out infinite alternate}.armR{transform-origin:208px 218px;animation:waver .25s ease-in-out infinite alternate}
-.conf{animation:fall 1.6s ease-in-out infinite alternate}
+.body{transform-origin:160px 300px;animation:sway .5s ease-in-out 24 alternate}.head{transform-origin:160px 224px;animation:nod .5s ease-in-out 24 alternate}
+.armL{transform-origin:112px 218px;animation:wavel .25s ease-in-out 48 alternate}.armR{transform-origin:208px 218px;animation:waver .25s ease-in-out 48 alternate}
+.conf{animation:fall 1.6s ease-in-out 8 alternate}
 @keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-8px)}}@keyframes nod{from{transform:rotate(7deg)}to{transform:rotate(-7deg)}}
 @keyframes wavel{from{transform:rotate(-14deg)}to{transform:rotate(8deg)}}@keyframes waver{from{transform:rotate(14deg)}to{transform:rotate(-8deg)}}@keyframes fall{from{transform:translateY(-8px)}to{transform:translateY(14px)}}
-.sad{transform-origin:160px 230px;transform-box:view-box;animation:sigh 1.8s ease-in-out infinite alternate}@keyframes sigh{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(5px)}}
-.tear{animation:tear 1.8s ease-in infinite}.t2{animation-delay:.9s}@keyframes tear{0%{transform:translateY(-10px);opacity:0}25%{opacity:1}80%{opacity:1}100%{transform:translateY(62px);opacity:0}}
+.sad{transform-origin:160px 230px;transform-box:view-box;animation:sigh 1.8s ease-in-out 6 alternate}@keyframes sigh{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(5px)}}
+.tear{animation:tear 1.8s ease-in 6}.t2{animation-delay:.9s}@keyframes tear{0%{transform:translateY(-10px);opacity:0}25%{opacity:1}80%{opacity:1}100%{transform:translateY(62px);opacity:0}}
 svg[role=img]{max-width:340px;margin:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main id="app"></main><noscript><main><h1>Как хорошо ты меня знаешь?</h1><p>Здесь тест не запускается: открыт файл, а не сайт. Попроси у автора ссылку и открой её в Safari или Chrome.</p></main></noscript>
@@ -193,7 +194,7 @@ login:()=>D.pw?`<h1 class="q" tabindex="-1">Вход для автора</h1>${f
 admin:()=>{const n=D.q.filter(q=>q.a!==null).length,ts=[...new Set(D.q.map(q=>q.t))];
 return`<h1 class="q" tabindex="-1">Вопросы и ответы</h1>${S.note?`<p class="err" role="status">${esc(S.note)}</p>`:''}
 ${location.protocol.startsWith('http')?'':'<p class="err">Сейчас открыт файл, а не сайт. Друзьям отправляй ссылку на сайт: файл у них не запустится.</p>'}<button class="sun" data-do="again">Проверить ответы игрока</button>
-<p>Нажми на свой ответ, он станет жёлтым. Вопросы без ответа в тест не попадут. Отмечено ${n} из ${D.q.length}.</p>
+<p>Нажми на свой ответ, он станет жёлтым. Вопросы без ответа в тест не попадут. <span id="cnt">Отмечено ${n} из ${D.q.length}.</span></p>
 <div class="sheet"><h2>Вопросов за раз</h2><div class="chips">${[[10,'10'],[20,'20'],[0,'Все']].map(([c,l])=>`<button data-cnt="${c}" aria-pressed="${D.n===c}">${l}</button>`).join('')}</div><p>При 10 и 20 вопросы выбираются случайно.</p></div>
 <div class="sheet"><h2>Подарок</h2><div class="chips">${[[1,'Включён'],[0,'Выключен']].map(([v,l])=>`<button data-gon="${v}" aria-pressed="${D.g.on===!!v}">${l}</button>`).join('')}</div>
 <p>Сколько ошибок допускается</p><div class="chips">${[0,1,2,3,4,5].map(v=>`<button data-gmax="${v}" aria-pressed="${D.g.max===v}">${v}</button>`).join('')}</div>
@@ -278,7 +279,10 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(d.eye)return eye($(d.eye));
  if(d.do)return Promise.resolve().then(()=>DO[d.do](b)).catch(e=>fail('Не получилось: '+(e?.message||e)));
  if(d.a){S.g[S.k]=+d.a;if(S.k<S.ids.length-1){S.k++;draw(true)}else finish();return}
- let f;if(d.m){const q=D.q[+d.m];q.a=q.a===+d.k?null:+d.k;f=`[data-m="${d.m}"][data-k="${d.k}"]`}
+ let f;if(d.m){const q=D.q[+d.m],was=dirty;q.a=q.a===+d.k?null:+d.k;
+  // В списке меняем только нажатый вопрос, без перерисовки всей страницы
+  if(S.v==='admin'&&!S.note&&!S.err){touch();if(was===dirty){b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.k===q.a));$('cnt').textContent=`Отмечено ${D.q.filter(q=>q.a!==null).length} из ${D.q.length}.`;return}}
+  f=`[data-m="${d.m}"][data-k="${d.k}"]`}
  else if(d.cnt){D.n=+d.cnt;f=`[data-cnt="${d.cnt}"]`}
  else if(d.gon){D.g.on=d.gon==='1';f=`[data-gon="${d.gon}"]`}
  else if(d.gmax){D.g.max=+d.gmax;f=`[data-gmax="${d.gmax}"]`}
